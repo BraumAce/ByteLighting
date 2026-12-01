@@ -46866,6 +46866,26 @@ url: 'https://blog.bytelighting.cn/program/reading/2026/2026.11.md'
 ---
 # 2026.11 期
 
+* [后 AI 时代最重要的问题](https://mp.weixin.qq.com/s/Cx4glqRTxpIbUv6MiAA-9w)：冯骥 Yocar——当智力第一次脱离肉身变成可按度计费、无限复制的资本要素，普通人的劳动议价权将从根上动摇；AI 的能力来自五千年人类共同积累，其创造的超额财富理应作为「文明分红」按人头平均分配，而非少数巨头的私产。
+
+## 11.29
+
+* [如何让Agent 记得住、查得准、改得对？腾讯Octop Memory实践](https://mp.weixin.qq.com/s/kebx-kk_R8GoLQclPcv3_A)：eileennchen（腾讯技术工程）——把记忆拆成写入、提炼、审批、召回、维护五个环节：双路写入留存证据，候选经价值评估与冲突检查后晋升，召回时既能预取正式记忆，也能穿透回看原始对话。
+
+* [Agent越来越能干，我反而更忙了？Super Agent的注意力解法](https://mp.weixin.qq.com/s/hPHTOYmtF5c2dpwC9Cawew)：李锡坤（腾讯云开发者）——把调度复杂度藏进后台，用「对话、事项、产物」加「每条消息只去一个地方」的分流规则组织前台，让系统替人盯进度，只在需要拍板时打断人。
+
+* [一个 7B 模型服务冷启动要 2 分半，我们把它压进了 12 秒](https://mp.weixin.qq.com/s/DrLPuF8LMm9OoRvxiYkHJQ)：阿里技术——热缓存下 vLLM 启动中权重加载只占约 7%，通过消除跨进程重复导入、API 先回复引擎握手实现真并行、复用编译与初始化缓存，把 7B 服务从零拉起压到 11.74 秒。
+
+* [AI时代的数据研发-Semantic（语义层）带来的工业革命](https://mp.weixin.qq.com/s/aWwi8FErq_McpLWWnnaTdQ)：盈科（大淘宝技术）——以语义层、DSL2SQL 和 Agent-SuperData 为三大基座承接长尾取数分析需求，按「能用、好用、持续好用」三阶段建设，让数据研发从交付报表转向经营语义资产。
+
+## 11.26
+
+* [JEV决策模型落地QQ音乐实践：把决策延迟打到25ms](https://mp.weixin.qq.com/s/shhMZ8JvuWaky5HSqvoWEg)：刘叶（腾讯云开发者）——用专为判断设计的 JEV 决策模型替代生成式大模型做路由与意图分类，配合「教师初标、异构复核、人工仲裁」的数据治理把 9B 模型 p50 延迟压到 25 毫秒。
+
+* [从模仿到自我纠错：Keeta客服模型的RSI实践](https://mp.weixin.qq.com/s/M1fqOnn7tZZktqT_wYB8bw)：美团技术团队——以「上线服务、巡检找错、归因定责、构造修复、在线自蒸馏」的闭环让客服模型只学自己的错，五轮迭代后 31B 模型 Bad Case 率从 6.42% 降到 1.97%。
+
+* [智能体身份与授权：智能体生态的信任底座](https://mp.weixin.qq.com/s/SvRrkORwJp9d1iQBNsf8ig)：阿里技术——围绕独立身份、动态令牌、最小授权、链式委托、审计存证与运行隔离构建智能体安全能力，相关实践已进入 IETF 智能体授权国际标准工作。
+
 ## 11.25
 
 * [Agent上下文管理，90%的人第一步就做反了](https://mp.weixin.qq.com/s/OFvkSyjORzjOOEDpqB5Mhw)：陈子杰（腾讯云开发者）——先限制工具每次返回的内容，等上下文接近上限再批量清理旧结果、折叠可回查的内容，以提高提示词缓存命中率，最后才用模型生成摘要。
@@ -47011,6 +47031,19 @@ url: 'https://blog.bytelighting.cn/program/reading/2026/2026.11.md'
 * [让 AI 看得见、判得准、改得对—— D2C 从设计稿到三端真机达标的自动化实践](https://mp.weixin.qq.com/s/Q-7Qek7YgAfccxzynSUfAA)：修易（大淘宝技术）——将 74 个决策点中的 66 个确定性步骤下沉到 CLI，并结合三端真机截图、像素与 DOM 对比、视觉复核和独立交付门禁，闭合 D2C 的自动验证与修复流程。
 
 * [DeepSeek Harness背后的“心脏”：Cordis 到底是什么](https://mp.weixin.qq.com/s/3vtCkp6EbA5MhRERD6f17A)：lss233（腾讯技术工程）——从插件生命周期、可逆副作用、响应式依赖注入和事件组合解释 Cordis 如何保障插件动态卸载、恢复与依赖重连，并支撑 DeepSeek Harness 的插件化运行时。
+
+---
+
+---
+url: 'https://blog.bytelighting.cn/program/reading/2026/2026.12.md'
+---
+# 2026.12 期
+
+## 12.1
+
+* [Harness 标准化后，工程师还需要做哪些工程设计和决策](https://mp.weixin.qq.com/s/T1qsg2kl4g9Aj92Q81yAkQ)：阿里云 AgentCore——缰绳仍要握在人手里：用约束、验证、纠正三道确定性检查替代模型自评，锁死静态前缀吃满 KV Cache，按「先截断、再隔离、到 80% 才压缩」治理上下文膨胀。
+
+* [Serverless Harness：日 2000 万任务的 Qoder 云端托管智能体架构跃迁](https://mp.weixin.qq.com/s/O8KaiNe9LYz4--DoPkcEqg)：阿里技术——把 Harness 编排、会话状态与沙箱解耦，任务生命周期不再绑定容器，支撑 Qoder Cloud Agents 日任务量从十万级涨到 2000 万，会话启动 P99 低于 500 毫秒、沙箱成本降至常驻模式约 1%。
 
 ---
 
