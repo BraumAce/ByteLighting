@@ -6,8 +6,8 @@
     <link>https://blog.bytelighting.cn/</link>
     <description>ByteLighting - 个人技术博客</description>
     <language>zh-CN</language>
-    <pubDate>Tue, 01 Dec 2026 14:50:33 GMT</pubDate>
-    <lastBuildDate>Tue, 01 Dec 2026 14:50:33 GMT</lastBuildDate>
+    <pubDate>Wed, 02 Dec 2026 14:16:17 GMT</pubDate>
+    <lastBuildDate>Wed, 02 Dec 2026 14:16:17 GMT</lastBuildDate>
     <generator>@vuepress/plugin-feed</generator>
     <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
     <image>
@@ -55,17 +55,38 @@
       <source url="https://blog.bytelighting.cn/rss.xml">2026.12 期</source>
       <description>2026.12 期
 
-12.1
+12.2
 
 
-Harness 标准化后，工程师还需要做哪些工程设计和决策：阿里云 AgentCore——缰绳仍要握在人手里：用约束、验证、纠正三道确定性检查替代模型自评，锁死静态前缀吃满 KV Cache，按「先截断、再隔离、到 80% 才压缩」治理上下文膨胀。
+一文读懂Agent Harness：镇高红（腾讯云开发者）——梳理运行时、工具、上下文和记忆如何配合，再从任务是否需要人随时介入、执行时使用谁的权限两个角度解释本地与云端 Agent 的选型。
 
 
-Serverless Harness：日 2000 万任务的 Q...</description>
+京东二面被问：为什么用Jev这种决策模型，传统的Bert模型不能做决策吗？这不就是个概念吗？我愣了一下，不知道怎么回。：...</description>
       <category>文章</category>
       <pubDate>Tue, 01 Dec 2026 14:41:31 GMT</pubDate>
       <content:encoded><![CDATA[
 <!-- more -->
+<h2>12.2</h2>
+<ul>
+<li>
+<p><a href="https://mp.weixin.qq.com/s/uI7ItDRWKRZcNyTQsrx9dw" target="_blank" rel="noopener noreferrer">一文读懂Agent Harness</a>：镇高红（腾讯云开发者）——梳理运行时、工具、上下文和记忆如何配合，再从任务是否需要人随时介入、执行时使用谁的权限两个角度解释本地与云端 Agent 的选型。</p>
+</li>
+<li>
+<p><a href="https://mp.weixin.qq.com/s/1nwyHn51i3C-riTegzf4mw" target="_blank" rel="noopener noreferrer">京东二面被问：为什么用Jev这种决策模型，传统的Bert模型不能做决策吗？这不就是个概念吗？我愣了一下，不知道怎么回。</a>：算法狗——用电商客服分流对比 BERT 的固定标签与 Jev 在请求中接收的候选动作，并说明上线前如何用真实请求检验置信度，再决定哪些请求自动处理、哪些交给人工。</p>
+</li>
+<li>
+<p><a href="https://mp.weixin.qq.com/s/GvXlkWEIHE1XRIxXCMgD9w" target="_blank" rel="noopener noreferrer">授人以鱼不如授人以渔：我对企业级 AI 研发提效的思考与实践</a>：永霸（大淘宝技术）——从改代码只用 1 小时、上线却花了 3 周的经历出发，介绍淘天交易团队如何让 Agent 自己查内部配置、在真机上验证改动，并把踩坑经验留给团队复用。</p>
+</li>
+<li>
+<p><a href="https://mp.weixin.qq.com/s/fCnulkFXVHUAZYEw0-Dnkw" target="_blank" rel="noopener noreferrer">重磅！Anthropic公开 7x24 小时 Personal Agent 架构！</a>：小林coding——跟随一次任务看常驻 Agent 如何工作：消息或定时器唤醒它，持久化记忆帮它接续上次的进度，遇到高风险操作就暂停等待审批，完成后通过发件箱投递结果。</p>
+</li>
+<li>
+<p><a href="https://mp.weixin.qq.com/s/TGCA8sBQ_qIC9ZlO8gD-aQ" target="_blank" rel="noopener noreferrer">三万字长文：大模型百万上下文难在哪里？</a>：binnnliu（腾讯技术工程）——以混元和 DeepSeek 为例，解释模型生成下一个 Token 时为何要反复读取历史 KV Cache，以及低秩压缩、稀疏读取和跨层复用如何减少显存占用与读取量。</p>
+</li>
+<li>
+<p><a href="https://mp.weixin.qq.com/s/3tYYKciaXXpU6BPVcaJ87A" target="_blank" rel="noopener noreferrer">AI时代的CI/CD：准入准出Agent的工程实现与演进｜得物技术</a>：清留（得物技术）——得物的 qa-gate 在提测前按业务域并行审查增量代码，只拦截高风险问题，上线前再按风险等级核对 10 项放行证据，修复后可在同一需求下重新验证。</p>
+</li>
+</ul>
 <h2>12.1</h2>
 <ul>
 <li>

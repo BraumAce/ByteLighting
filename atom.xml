@@ -5,7 +5,7 @@
   <subtitle>ByteLighting - 个人技术博客</subtitle>
   <icon>https://blog.bytelighting.cn/favicon.ico</icon>
   <logo>https://blog.bytelighting.cn/logo.png</logo>
-  <updated>2026-12-01T14:50:33.983Z</updated>
+  <updated>2026-12-02T14:16:17.119Z</updated>
   <generator>@vuepress/plugin-feed</generator>
   <link rel="self" href="https://blog.bytelighting.cn/atom.xml"/>
   <link rel="alternate" href="https://blog.bytelighting.cn/"/>
@@ -46,11 +46,32 @@
     <title type="text">2026.12 期</title>
     <id>https://blog.bytelighting.cn/program/reading/2026/2026.12.html</id>
     <link href="https://blog.bytelighting.cn/program/reading/2026/2026.12.html"/>
-    <updated>2026-12-01T14:41:31.000Z</updated>
+    <updated>2026-12-02T14:14:37.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
     <content type="html"><![CDATA[
 <!-- more -->
+<h2>12.2</h2>
+<ul>
+<li>
+<p><a href="https://mp.weixin.qq.com/s/uI7ItDRWKRZcNyTQsrx9dw" target="_blank" rel="noopener noreferrer">一文读懂Agent Harness</a>：镇高红（腾讯云开发者）——梳理运行时、工具、上下文和记忆如何配合，再从任务是否需要人随时介入、执行时使用谁的权限两个角度解释本地与云端 Agent 的选型。</p>
+</li>
+<li>
+<p><a href="https://mp.weixin.qq.com/s/1nwyHn51i3C-riTegzf4mw" target="_blank" rel="noopener noreferrer">京东二面被问：为什么用Jev这种决策模型，传统的Bert模型不能做决策吗？这不就是个概念吗？我愣了一下，不知道怎么回。</a>：算法狗——用电商客服分流对比 BERT 的固定标签与 Jev 在请求中接收的候选动作，并说明上线前如何用真实请求检验置信度，再决定哪些请求自动处理、哪些交给人工。</p>
+</li>
+<li>
+<p><a href="https://mp.weixin.qq.com/s/GvXlkWEIHE1XRIxXCMgD9w" target="_blank" rel="noopener noreferrer">授人以鱼不如授人以渔：我对企业级 AI 研发提效的思考与实践</a>：永霸（大淘宝技术）——从改代码只用 1 小时、上线却花了 3 周的经历出发，介绍淘天交易团队如何让 Agent 自己查内部配置、在真机上验证改动，并把踩坑经验留给团队复用。</p>
+</li>
+<li>
+<p><a href="https://mp.weixin.qq.com/s/fCnulkFXVHUAZYEw0-Dnkw" target="_blank" rel="noopener noreferrer">重磅！Anthropic公开 7x24 小时 Personal Agent 架构！</a>：小林coding——跟随一次任务看常驻 Agent 如何工作：消息或定时器唤醒它，持久化记忆帮它接续上次的进度，遇到高风险操作就暂停等待审批，完成后通过发件箱投递结果。</p>
+</li>
+<li>
+<p><a href="https://mp.weixin.qq.com/s/TGCA8sBQ_qIC9ZlO8gD-aQ" target="_blank" rel="noopener noreferrer">三万字长文：大模型百万上下文难在哪里？</a>：binnnliu（腾讯技术工程）——以混元和 DeepSeek 为例，解释模型生成下一个 Token 时为何要反复读取历史 KV Cache，以及低秩压缩、稀疏读取和跨层复用如何减少显存占用与读取量。</p>
+</li>
+<li>
+<p><a href="https://mp.weixin.qq.com/s/3tYYKciaXXpU6BPVcaJ87A" target="_blank" rel="noopener noreferrer">AI时代的CI/CD：准入准出Agent的工程实现与演进｜得物技术</a>：清留（得物技术）——得物的 qa-gate 在提测前按业务域并行审查增量代码，只拦截高风险问题，上线前再按风险等级核对 10 项放行证据，修复后可在同一需求下重新验证。</p>
+</li>
+</ul>
 <h2>12.1</h2>
 <ul>
 <li>
