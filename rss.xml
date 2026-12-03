@@ -6,8 +6,8 @@
     <link>https://blog.bytelighting.cn/</link>
     <description>ByteLighting - 个人技术博客</description>
     <language>zh-CN</language>
-    <pubDate>Wed, 02 Dec 2026 14:16:17 GMT</pubDate>
-    <lastBuildDate>Wed, 02 Dec 2026 14:16:17 GMT</lastBuildDate>
+    <pubDate>Thu, 03 Dec 2026 14:44:42 GMT</pubDate>
+    <lastBuildDate>Thu, 03 Dec 2026 14:44:42 GMT</lastBuildDate>
     <generator>@vuepress/plugin-feed</generator>
     <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
     <image>
@@ -55,17 +55,26 @@
       <source url="https://blog.bytelighting.cn/rss.xml">2026.12 期</source>
       <description>2026.12 期
 
-12.2
+12.3
 
 
-一文读懂Agent Harness：镇高红（腾讯云开发者）——梳理运行时、工具、上下文和记忆如何配合，再从任务是否需要人随时介入、执行时使用谁的权限两个角度解释本地与云端 Agent 的选型。
+从0到1，打造Agent记忆系统：胡睿（腾讯云开发者）——以 hur-memory 为例，模型从对话中提取候选记忆，由用户确认哪些可以写入或删除；新会话只加载记忆索引，需要时再读正文。
 
 
-京东二面被问：为什么用Jev这种决策模型，传统的Bert模型不能做决策吗？这不就是个概念吗？我愣了一下，不知道怎么回。：...</description>
+如何为 RCA Agent 构建高质量评测集？——来自真实故障的实践与取舍：阿里技术——保存故障发生时能看到的证据，让 Agen...</description>
       <category>文章</category>
       <pubDate>Tue, 01 Dec 2026 14:41:31 GMT</pubDate>
       <content:encoded><![CDATA[
 <!-- more -->
+<h2>12.3</h2>
+<ul>
+<li>
+<p><a href="https://mp.weixin.qq.com/s/lkeTHZR_XWIQLoIaJfYi7g" target="_blank" rel="noopener noreferrer">从0到1，打造Agent记忆系统</a>：胡睿（腾讯云开发者）——以 hur-memory 为例，模型从对话中提取候选记忆，由用户确认哪些可以写入或删除；新会话只加载记忆索引，需要时再读正文。</p>
+</li>
+<li>
+<p><a href="https://mp.weixin.qq.com/s/lLujl9wRFC2FDjtsOXKDzA" target="_blank" rel="noopener noreferrer">如何为 RCA Agent 构建高质量评测集？——来自真实故障的实践与取舍</a>：阿里技术——保存故障发生时能看到的证据，让 Agent 用原有工具重新排查；每道题跑三次，根因诊断和应急建议分别取最低分，以检验两项能力的稳定性。</p>
+</li>
+</ul>
 <h2>12.2</h2>
 <ul>
 <li>

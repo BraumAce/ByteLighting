@@ -5,7 +5,7 @@
   <subtitle>ByteLighting - 个人技术博客</subtitle>
   <icon>https://blog.bytelighting.cn/favicon.ico</icon>
   <logo>https://blog.bytelighting.cn/logo.png</logo>
-  <updated>2026-12-02T14:16:17.119Z</updated>
+  <updated>2026-12-03T14:44:42.886Z</updated>
   <generator>@vuepress/plugin-feed</generator>
   <link rel="self" href="https://blog.bytelighting.cn/atom.xml"/>
   <link rel="alternate" href="https://blog.bytelighting.cn/"/>
@@ -46,11 +46,20 @@
     <title type="text">2026.12 期</title>
     <id>https://blog.bytelighting.cn/program/reading/2026/2026.12.html</id>
     <link href="https://blog.bytelighting.cn/program/reading/2026/2026.12.html"/>
-    <updated>2026-12-02T14:14:37.000Z</updated>
+    <updated>2026-12-03T14:42:42.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
     <content type="html"><![CDATA[
 <!-- more -->
+<h2>12.3</h2>
+<ul>
+<li>
+<p><a href="https://mp.weixin.qq.com/s/lkeTHZR_XWIQLoIaJfYi7g" target="_blank" rel="noopener noreferrer">从0到1，打造Agent记忆系统</a>：胡睿（腾讯云开发者）——以 hur-memory 为例，模型从对话中提取候选记忆，由用户确认哪些可以写入或删除；新会话只加载记忆索引，需要时再读正文。</p>
+</li>
+<li>
+<p><a href="https://mp.weixin.qq.com/s/lLujl9wRFC2FDjtsOXKDzA" target="_blank" rel="noopener noreferrer">如何为 RCA Agent 构建高质量评测集？——来自真实故障的实践与取舍</a>：阿里技术——保存故障发生时能看到的证据，让 Agent 用原有工具重新排查；每道题跑三次，根因诊断和应急建议分别取最低分，以检验两项能力的稳定性。</p>
+</li>
+</ul>
 <h2>12.2</h2>
 <ul>
 <li>
