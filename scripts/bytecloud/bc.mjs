@@ -15,7 +15,7 @@
 
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
-import { createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { spawn } from 'node:child_process'
@@ -260,27 +260,45 @@ class ByteCloud {
     const sessionId = session.session_id
     const token = await this.accessToken()
     const total = Math.ceil(stat.size / chunkSize)
-    const handle = createReadStream(localPath)
+    const fd = openSync(localPath, 'r')
 
-    for (let index = 0; index < total; index++) {
-      const expected = index === total - 1 ? stat.size - index * chunkSize : chunkSize
-      const chunk = await readChunk(handle, expected)
-      const result = await request(
-        `${this.baseUrl}/api/v4/file/upload/${sessionId}/${index}`,
-        {
-          method: 'POST',
-          token,
-          headers: {
-            'Content-Type': 'application/octet-stream',
-            'Content-Length': String(expected),
+    try {
+      for (let index = 0; index < total; index++) {
+        const expected = index === total - 1 ? stat.size - index * chunkSize : chunkSize
+        const chunk = readRange(fd, expected, index * chunkSize)
+        const result = await request(
+          `${this.baseUrl}/api/v4/file/upload/${sessionId}/${index}`,
+          {
+            method: 'POST',
+            token,
+            headers: {
+              'Content-Type': 'application/octet-stream',
+              'Content-Length': String(expected),
+            },
+            body: chunk,
           },
-          body: chunk,
-        },
-      )
-      assertOk(result, `上传分片 ${index + 1}/${total}`)
-      process.stdout.write(`\r  上传中 ${index + 1}/${total} 分片`)
+        )
+        assertOk(result, `上传分片 ${index + 1}/${total}`)
+        process.stdout.write(`\r  上传中 ${index + 1}/${total} 分片`)
+      }
+    } catch (error) {
+      // 放弃上传会话，否则服务端会一直持有该路径的文件锁，后续删除同名文件会报 40073 Lock conflict
+      await this.cancelUploadSession(sessionId, uri).catch(() => {})
+      throw error
+    } finally {
+      closeSync(fd)
     }
     process.stdout.write('\n')
+  }
+
+  /** 放弃上传会话，释放服务端对该路径持有的锁 */
+  async cancelUploadSession(sessionId, uri) {
+    return this.api('/api/v4/file/upload', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: sessionId, uri }),
+      what: '放弃上传会话',
+    })
   }
 
   /** 为云端文件创建/复用外链，返回 { link, file_url } */
@@ -325,23 +343,22 @@ class ByteCloud {
   }
 }
 
-function readChunk(stream, length) {
-  return new Promise((resolvePromise, rejectPromise) => {
-    const chunks = []
-    let received = 0
-    const onData = (chunk) => {
-      chunks.push(chunk)
-      received += chunk.length
-      if (received >= length) {
-        stream.pause()
-        stream.off('data', onData)
-        resolvePromise(Buffer.concat(chunks).subarray(0, length))
-      }
-    }
-    stream.on('data', onData)
-    stream.on('error', rejectPromise)
-    stream.on('end', () => resolvePromise(Buffer.concat(chunks)))
-  })
+/**
+ * 从文件描述符的指定偏移读取 length 字节。
+ * 用定位读而不是流：流式读取在暂停后无法可靠续读，会导致分片只传了第一片。
+ */
+function readRange(fd, length, position) {
+  const buffer = Buffer.alloc(length)
+  let read = 0
+  while (read < length) {
+    const n = readSync(fd, buffer, read, length - read, position + read)
+    if (n === 0) break
+    read += n
+  }
+  if (read !== length) {
+    throw new Error(`读取文件失败：期望 ${length} 字节，实际 ${read} 字节（偏移 ${position}）`)
+  }
+  return buffer
 }
 
 // ---------------------------------------------------------------- 授权
