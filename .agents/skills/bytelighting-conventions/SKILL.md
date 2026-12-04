@@ -1,6 +1,6 @@
 ---
 name: bytelighting-conventions
-description: ByteLighting 博客（VuePress 2 中文技术博客）的写作与维护规范集合。命中以下任一场景时必须使用：(1) 创建 git commit / push / PR；(2) 编辑 src/program/reading/ 月度阅读记录；(3) 新增、移动、归类 src/ai/ 下任何文件或子目录；(4) 填写或修改文章 frontmatter 的 category / tag 字段；(5) 撰写 src/ 下正文文章（含章节序号、行文风格、代码与图）。规范源文件位于 docs/conventions/{git-commit,reading-format,ai-structure,categorization,article-format}.md。
+description: ByteLighting 博客（VuePress 2 中文技术博客）的写作与维护规范集合。命中以下任一场景时必须使用：(1) 创建 git commit / push / PR；(2) 编辑 src/program/reading/ 月度阅读记录；(3) 新增、移动、归类 src/ai/ 下任何文件或子目录；(4) 填写或修改文章 frontmatter 的 category / tag 字段；(5) 撰写 src/ 下正文文章（含章节序号、行文风格、代码与图）；(6) 插入 / 替换 / 删除图片与附件等云盘媒体资源（src/ai/ 下文章配图必须存到 ByteCloud）。规范源文件位于 docs/conventions/{git-commit,reading-format,ai-structure,categorization,article-format,media}.md。
 ---
 
 # ByteLighting 写作规范
@@ -61,8 +61,18 @@ description: ByteLighting 博客（VuePress 2 中文技术博客）的写作与�
 
 ---
 
+### 6. 媒体资源（图片 / 附件）
+
+**何时触发**：文章需要配图、截图、附件时；替换或删除已有媒体资源时；排查正文图片 404 时。
+
+**必读**：`docs/conventions/media.md`
+
+**核心**：媒体资源不落 Git 仓库，统一存 ByteCloud（`https://cloud.bytelighting.cn`）的 `ByteLighting` 根目录，用仓库内 `scripts/bytecloud/bc.mjs` 操作——`bc put` 上传并出 Markdown 片段、`bc link` 补链、`bc ls` 查目录、`bc rm` 走 API 删除、`bc check` 体检全站外链；**禁止手工拼 hash、禁止直接 ssh 删 `uploads/` 物理文件、禁止删 `.crdownload`（那是线上图片本体）**；同名覆盖不改外链，但建链后不要改名——改名后旧链接虽仍能打开，再建链会多出一条新 URL。
+
+---
+
 ## 使用约束
 
-- **凭印象 = 失误**：上述 5 类场景下，**必须**实际 Read 对应规范文档，哪怕你"觉得记得"
+- **凭印象 = 失误**：上述 6 类场景下，**必须**实际 Read 对应规范文档，哪怕你"觉得记得"
 - **跨场景叠加**：一次操作可能命中多个场景（例：「写一篇 AI 文章并提交」→ 命中 5 + 3 + 4 + 1），命中几个就读几个
 - **新增专项规范的入口**：未来在 `docs/conventions/` 新增规范时，同步在本文件追加触发卡片，并更新顶部 frontmatter `description`

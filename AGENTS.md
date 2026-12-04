@@ -85,3 +85,4 @@ comment: false
 - [reading-format.md](./docs/conventions/reading-format.md) — 阅读记录
 - [ai-structure.md](./docs/conventions/ai-structure.md) — `src/ai/` 归类
 - [categorization.md](./docs/conventions/categorization.md) — 分类与标签
+- [media.md](./docs/conventions/media.md) — 图片 / 附件（存 ByteCloud 云盘，用 `scripts/bytecloud/bc.mjs`）
