@@ -69,6 +69,8 @@ node scripts/bytecloud/bc.mjs check --src src
 
 删除媒体文件时用 `bc rm`，不要直接 ssh 到服务器删 `uploads/` 下的物理文件——绕过 API 会留下数据库脏记录（孤儿 entity、悬空外链）。
 
+如果删除时报 `code 40073 Lock conflict`，说明服务端还持有一个未完成的上传会话（一般是之前某次大文件上传中断留下的）。当前脚本在分片失败时会自动放弃会话释放锁，不会再留残余；遇到历史遗留的锁，可重启 `cloudreve.service` 清除（文件锁只在服务端内存里）。
+
 ## 反例与正例
 
 ```md
