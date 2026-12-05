@@ -34,7 +34,9 @@ const CREDENTIALS_FILE = join(CONFIG_DIR, 'credentials.json')
 const CLIENT_FILE = join(CONFIG_DIR, 'client.json')
 // 无浏览器授权用的云盘账号密码（bc auth --headless 的兜底来源，权限高于 OAuth token，务必 0600）
 const ACCOUNT_FILE = join(CONFIG_DIR, 'account.json')
-const CALLBACK_PORT = 8765
+// 本机回调端口。服务端 redirectURIMatches 对 loopback http 只比对 scheme/host/path/query，
+// 端口允许变化（RFC 8252），所以端口被占用时改这里即可，不必去服务端改注册值。
+const CALLBACK_PORT = 8770
 const CALLBACK_PATH = '/callback'
 const OAUTH_SCOPES = ['openid', 'offline_access', 'Files.Read', 'Files.Write']
 const CLIENT_NAME = 'ByteLighting Blog Automation'
@@ -583,9 +585,18 @@ async function resolveClient(flags, baseUrl) {
 
 /**
  * 用 authorization code 换取 token 并落盘。浏览器授权与无浏览器授权共用。
- * redirect_uri 必须与客户端注册值完全一致，否则服务端拒绝换取。
+ * redirect_uri 必须与取 code 时用的值逐字符一致（服务端 ExchangeTokenService 比对
+ * authCode.RedirectURI，不符报 Redirect URI mismatch）；与注册值则只允许 loopback 端口不同。
  */
-async function exchangeCodeForToken({ baseUrl, clientId, clientSecret, code, verifier, credentials }) {
+async function exchangeCodeForToken({
+  baseUrl,
+  clientId,
+  clientSecret,
+  code,
+  verifier,
+  credentials,
+  redirectUri = `http://127.0.0.1:${CALLBACK_PORT}${CALLBACK_PATH}`,
+}) {
   const result = await request(`${baseUrl}/api/v4/session/oauth/token`, {
     method: 'POST',
     form: {
@@ -594,7 +605,7 @@ async function exchangeCodeForToken({ baseUrl, clientId, clientSecret, code, ver
       grant_type: 'authorization_code',
       code,
       code_verifier: verifier,
-      redirect_uri: `http://127.0.0.1:${CALLBACK_PORT}${CALLBACK_PATH}`,
+      redirect_uri: redirectUri,
     },
   })
   if (result.status >= 400) {
@@ -648,6 +659,8 @@ async function cmdAuthHeadless(flags) {
   const verifier = base64url(randomBytes(48))
   const challenge = base64url(createHash('sha256').update(verifier).digest())
   const state = base64url(randomBytes(16))
+  // consent 与换 token 必须用同一个 redirect_uri 字符串（服务端 ExchangeTokenService 逐字符比对）
+  const redirectUri = `http://127.0.0.1:${CALLBACK_PORT}${CALLBACK_PATH}`
 
   log(`无浏览器授权：使用 ${account.source} 登录 ${baseUrl}`)
   const login = await request(`${baseUrl}/api/v4/session/token`, {
@@ -667,7 +680,7 @@ async function cmdAuthHeadless(flags) {
     body: JSON.stringify({
       client_id: clientId,
       response_type: 'code',
-      redirect_uri: `http://127.0.0.1:${CALLBACK_PORT}${CALLBACK_PATH}`,
+      redirect_uri: redirectUri,
       state,
       scope: OAUTH_SCOPES.join(' '),
       code_challenge: challenge,
@@ -681,7 +694,15 @@ async function cmdAuthHeadless(flags) {
     fail('state 校验失败，可能被劫持，已中止')
   }
 
-  await exchangeCodeForToken({ baseUrl, clientId, clientSecret, code, verifier, credentials })
+  await exchangeCodeForToken({
+    baseUrl,
+    clientId,
+    clientSecret,
+    code,
+    verifier,
+    credentials,
+    redirectUri,
+  })
 }
 
 async function cmdAuth(flags) {
@@ -707,7 +728,16 @@ async function cmdAuth(flags) {
   const { code, receivedState } = await waitForCode({ authorizeUrl, state, port })
   if (receivedState !== state) fail('state 校验失败，可能被劫持，已中止')
 
-  await exchangeCodeForToken({ baseUrl, clientId, clientSecret, code, verifier, credentials })
+  // 换 token 用的 redirect_uri 必须与 authorize 阶段逐字符一致，否则服务端报 Redirect URI mismatch
+  await exchangeCodeForToken({
+    baseUrl,
+    clientId,
+    clientSecret,
+    code,
+    verifier,
+    credentials,
+    redirectUri: `http://127.0.0.1:${port}${CALLBACK_PATH}`,
+  })
 }
 
 // ---------------------------------------------------------------- 命令
@@ -847,7 +877,7 @@ function collectLinks(dir) {
 
 const HELP = `bc — ByteCloud 命令行客户端
 
-  bc auth [--url URL] [--email E --password P] [--port 8765]
+  bc auth [--url URL] [--email E --password P] [--port 8770]
       一次性浏览器授权（PKCE），token 保存到 ~/.config/bytecloud/credentials.json
       OAuth 客户端身份优先读 ~/.config/bytecloud/client.json（管理员分发，全机器共用）
 

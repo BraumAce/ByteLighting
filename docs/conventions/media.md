@@ -73,7 +73,7 @@ node scripts/bytecloud/bc.mjs ls
 
 几点必须知道：
 
-- **回调端口固定为 8765**。服务端登记的 `redirect_uri` 是 `http://127.0.0.1:8765/callback`，端口差一个字节都会被拒（`code 40001 Invalid redirect URI`）。如果 8765 被占用，先腾出来，不要改端口。这只影响 `bc auth`（浏览器授权）；`bc auth --headless` 不监听端口。
+- **回调端口默认 8770**（`bc.mjs` 里的 `CALLBACK_PORT`），可用 `--port` 临时覆盖。服务端登记的 `redirect_uri` 是 `http://127.0.0.1:8765/callback`，但 `redirectURIMatches` 对 loopback http 只比对 scheme / host / path / query，端口允许变化（RFC 8252 为本地客户端留的口子），所以本机端口被占用时改 `CALLBACK_PORT` 或加 `--port` 即可，不必去服务端改注册值。真正不能错的是**同一次授权里 authorize/consent 与换 token 必须用同一个 `redirect_uri` 字符串**——服务端 `ExchangeTokenService` 拿它跟授权码里存的值逐字符比对，不符就报 `Redirect URI mismatch`。这只影响 `bc auth`（浏览器授权）；`bc auth --headless` 不监听端口。
 - **授权可以全程自动化**：`bc auth --headless` 用云盘账号密码调 `POST /api/v4/session/token` 拿 first-party token，再调 `POST /api/v4/session/oauth/consent` 换 authorization code，最后带 PKCE 的 `code_verifier` 去 `POST /api/v4/session/oauth/token` 换 token，全程不碰浏览器。授权码在服务端只活 10 分钟且换完即删，但拿到即用，所以脚本化没有时序问题。
 - 其余全部可自动化：上传、建外链、列目录、删除、外链体检、token 续期（access 过期自动用 refresh 换新，无需人工介入）。
 - **`credentials.json` 可以拷到多台机器共用**：refresh token 每次刷新都会轮换，但服务端按同一个 `RootTokenID` 续期，多机同源刷新互不顶掉（实测同一 refresh token 连刷三次均 `200 code=0`）。真正的代价是 30 天有效期——所有机器都闲置超过 30 天才需要重新授权。
