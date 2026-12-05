@@ -5,6 +5,8 @@
  * 用法：
  *   bc auth                    一次性浏览器授权，落地 token 到 ~/.config/bytecloud/credentials.json
  *                              （OAuth 客户端身份优先读 ~/.config/bytecloud/client.json）
+ *   bc auth --headless         无浏览器授权：密码登录 → consent → 换 token，全程自动
+ *                              （账号密码读 BYTECLOUD_EMAIL/PASSWORD 或 ~/.config/bytecloud/account.json）
  *   bc put <文件> [--dir D]    上传到 ByteCloud 并生成稳定外链，输出 Markdown
  *   bc link <云端路径>          为已在云端的文件生成/复用外链
  *   bc ls <云端目录>            列出目录内容
@@ -30,11 +32,15 @@ const CREDENTIALS_FILE = join(CONFIG_DIR, 'credentials.json')
 // 客户端身份（client_id / client_secret）与 token 分开存放：
 // client.json 由管理员分发到各机器，token 由各机器自己 bc auth 生成
 const CLIENT_FILE = join(CONFIG_DIR, 'client.json')
+// 无浏览器授权用的云盘账号密码（bc auth --headless 的兜底来源，权限高于 OAuth token，务必 0600）
+const ACCOUNT_FILE = join(CONFIG_DIR, 'account.json')
 const CALLBACK_PORT = 8765
 const CALLBACK_PATH = '/callback'
 const OAUTH_SCOPES = ['openid', 'offline_access', 'Files.Read', 'Files.Write']
 const CLIENT_NAME = 'ByteLighting Blog Automation'
 const REFRESH_MARGIN_MS = 60_000
+// OAuth token 接口不返回 refresh_token_expires_in 时的兜底值（与创建客户端时的 props.refresh_token_ttl 一致）
+const REFRESH_TOKEN_TTL_S = 2_592_000
 const CHECK_CONCURRENCY = 8
 const MAX_DIRECT_SIZE = 50 * 1024 * 1024
 
@@ -99,6 +105,45 @@ function loadClientFile() {
     if (err?.message?.startsWith('客户端文件')) throw err
     fail(`客户端文件损坏：${CLIENT_FILE}（${err.message}）`)
   }
+}
+
+/**
+ * 读取云盘账号密码文件（~/.config/bytecloud/account.json）
+ * 仅 bc auth --headless 使用；文件缺失返回 null，交给调用方决定是否报错。
+ */
+function loadAccountFile() {
+  if (!existsSync(ACCOUNT_FILE)) return null
+  try {
+    const account = JSON.parse(readFileSync(ACCOUNT_FILE, 'utf8'))
+    if (!account?.email || !account?.password) {
+      fail(`账号文件缺少 email / password：${ACCOUNT_FILE}`)
+    }
+    return { email: account.email, password: account.password }
+  } catch (err) {
+    if (err?.message?.startsWith('账号文件')) throw err
+    fail(`账号文件损坏：${ACCOUNT_FILE}（${err.message}）`)
+  }
+}
+
+/**
+ * 云盘账号密码优先级：BYTECLOUD_EMAIL / BYTECLOUD_PASSWORD > ~/.config/bytecloud/account.json
+ * 只用于 bc auth --headless 的密码登录，换到的是 scope 受限的 OAuth token。
+ */
+function resolveAccount() {
+  const envEmail = process.env.BYTECLOUD_EMAIL
+  const envPassword = process.env.BYTECLOUD_PASSWORD
+  if (envEmail && envPassword) {
+    return { email: envEmail, password: envPassword, source: '环境变量 BYTECLOUD_EMAIL / BYTECLOUD_PASSWORD' }
+  }
+  const fileAccount = loadAccountFile()
+  if (fileAccount) {
+    return { email: fileAccount.email, password: fileAccount.password, source: ACCOUNT_FILE }
+  }
+  fail(
+    '无浏览器授权需要云盘账号密码。请任选其一：\n' +
+      '  1) 设置 BYTECLOUD_EMAIL / BYTECLOUD_PASSWORD\n' +
+      `  2) 写入 ${ACCOUNT_FILE}（{"email":"…","password":"…"}，权限 0600）`,
+  )
 }
 
 /**
@@ -536,7 +581,114 @@ async function resolveClient(flags, baseUrl) {
   return { id: client.guid, secret }
 }
 
+/**
+ * 用 authorization code 换取 token 并落盘。浏览器授权与无浏览器授权共用。
+ * redirect_uri 必须与客户端注册值完全一致，否则服务端拒绝换取。
+ */
+async function exchangeCodeForToken({ baseUrl, clientId, clientSecret, code, verifier, credentials }) {
+  const result = await request(`${baseUrl}/api/v4/session/oauth/token`, {
+    method: 'POST',
+    form: {
+      client_id: clientId,
+      client_secret: clientSecret,
+      grant_type: 'authorization_code',
+      code,
+      code_verifier: verifier,
+      redirect_uri: `http://127.0.0.1:${CALLBACK_PORT}${CALLBACK_PATH}`,
+    },
+  })
+  if (result.status >= 400) {
+    const detail =
+      result.payload?.error_description ||
+      result.payload?.error ||
+      JSON.stringify(result.payload)
+    fail(`换取 token 失败（HTTP ${result.status}）：${detail}`)
+  }
+
+  const token = result.payload
+  if (!token?.access_token) {
+    fail(`换取 token 失败：响应中没有 access_token（${JSON.stringify(token)}）`)
+  }
+  if (!token?.refresh_token) {
+    warn('响应中没有 refresh_token，access_token 过期后需重新执行 bc auth（scope 需含 offline_access）')
+  }
+
+  // token 接口不返回 refresh_token_expires_in，按客户端 props.refresh_token_ttl 兜底
+  const refreshTtl = Number(token.refresh_token_expires_in) || REFRESH_TOKEN_TTL_S
+  credentials.base_url = baseUrl
+  credentials.client = { id: clientId, secret: clientSecret }
+  credentials.token = {
+    access_token: token.access_token,
+    refresh_token: token.refresh_token,
+    access_expires_at: new Date(Date.now() + token.expires_in * 1000).toISOString(),
+    refresh_expires_at: new Date(Date.now() + refreshTtl * 1000).toISOString(),
+    scope: token.scope,
+  }
+  saveCredentials(credentials)
+  log(`✓ 授权成功，token 已保存到 ${CREDENTIALS_FILE}`)
+  log(`  权限范围：${token.scope || OAUTH_SCOPES.join(' ')}`)
+  log(`  refresh_token 有效期至：${credentials.token.refresh_expires_at}`)
+}
+
+/**
+ * 无浏览器授权：账号密码登录 → consent 拿 authorization code → 换 token。
+ * 全程 HTTP 调用，不监听端口、不打开浏览器、不需要人工点击，适合服务器 / Docker / CI。
+ */
+async function cmdAuthHeadless(flags) {
+  const baseUrl = resolveBaseUrl(flags)
+  const account = resolveAccount()
+
+  let credentials = loadCredentials() || {}
+  credentials.base_url = baseUrl
+  if (!credentials.client?.id) {
+    credentials.client = await resolveClient(flags, baseUrl)
+  }
+  const { id: clientId, secret: clientSecret } = credentials.client
+
+  const verifier = base64url(randomBytes(48))
+  const challenge = base64url(createHash('sha256').update(verifier).digest())
+  const state = base64url(randomBytes(16))
+
+  log(`无浏览器授权：使用 ${account.source} 登录 ${baseUrl}`)
+  const login = await request(`${baseUrl}/api/v4/session/token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: account.email, password: account.password }),
+  })
+  const loginPayload = assertOk(login, '账号登录')
+  const firstPartyToken = loginPayload?.data?.token?.access_token
+  if (!firstPartyToken) fail('账号登录未返回 access_token')
+
+  // consent 只接受 first-party token（client_id claim 为空），OAuth token 会被 FirstPartyRequired 拒绝
+  const consented = await request(`${baseUrl}/api/v4/session/oauth/consent`, {
+    method: 'POST',
+    token: firstPartyToken,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      client_id: clientId,
+      response_type: 'code',
+      redirect_uri: `http://127.0.0.1:${CALLBACK_PORT}${CALLBACK_PATH}`,
+      state,
+      scope: OAUTH_SCOPES.join(' '),
+      code_challenge: challenge,
+      code_challenge_method: 'S256',
+    }),
+  })
+  const consentPayload = assertOk(consented, '授权确认')
+  const code = consentPayload?.data?.code
+  if (!code) fail(`授权确认未返回 code：${JSON.stringify(consentPayload)}`)
+  if (consentPayload?.data?.state && consentPayload.data.state !== state) {
+    fail('state 校验失败，可能被劫持，已中止')
+  }
+
+  await exchangeCodeForToken({ baseUrl, clientId, clientSecret, code, verifier, credentials })
+}
+
 async function cmdAuth(flags) {
+  if (flags.headless) {
+    return cmdAuthHeadless(flags)
+  }
+
   const baseUrl = resolveBaseUrl(flags)
   const port = Number(flags.port || CALLBACK_PORT)
 
@@ -555,40 +707,7 @@ async function cmdAuth(flags) {
   const { code, receivedState } = await waitForCode({ authorizeUrl, state, port })
   if (receivedState !== state) fail('state 校验失败，可能被劫持，已中止')
 
-  const result = await request(`${baseUrl}/api/v4/session/oauth/token`, {
-    method: 'POST',
-    form: {
-      client_id: clientId,
-      client_secret: clientSecret,
-      grant_type: 'authorization_code',
-      code,
-      code_verifier: verifier,
-    },
-  })
-  if (result.status >= 400) {
-    const detail =
-      result.payload?.error_description ||
-      result.payload?.error ||
-      JSON.stringify(result.payload)
-    fail(`换取 token 失败（HTTP ${result.status}）：${detail}`)
-  }
-
-  const token = result.payload
-  credentials.base_url = baseUrl
-  credentials.client = { id: clientId, secret: clientSecret }
-  credentials.token = {
-    access_token: token.access_token,
-    refresh_token: token.refresh_token,
-    access_expires_at: new Date(Date.now() + token.expires_in * 1000).toISOString(),
-    refresh_expires_at: token.refresh_token_expires_in
-      ? new Date(Date.now() + token.refresh_token_expires_in * 1000).toISOString()
-      : null,
-    scope: token.scope,
-  }
-  saveCredentials(credentials)
-  log(`✓ 授权成功，token 已保存到 ${CREDENTIALS_FILE}`)
-  log(`  权限范围：${token.scope || OAUTH_SCOPES.join(' ')}`)
-  log(`  refresh_token 有效期至：${credentials.token.refresh_expires_at || '未知'}`)
+  await exchangeCodeForToken({ baseUrl, clientId, clientSecret, code, verifier, credentials })
 }
 
 // ---------------------------------------------------------------- 命令
@@ -732,6 +851,11 @@ const HELP = `bc — ByteCloud 命令行客户端
       一次性浏览器授权（PKCE），token 保存到 ~/.config/bytecloud/credentials.json
       OAuth 客户端身份优先读 ~/.config/bytecloud/client.json（管理员分发，全机器共用）
 
+  bc auth --headless [--url URL]
+      无浏览器授权：账号密码登录 → consent → 换 token，全程自动
+      适合服务器 / Docker / CI；账号密码读 BYTECLOUD_EMAIL / BYTECLOUD_PASSWORD，
+      未设置时读 ~/.config/bytecloud/account.json
+
   bc put <本地文件> [--dir 子目录]
       上传到 ByteLighting 目录并生成外链，输出可直接粘贴的 Markdown
 
@@ -749,7 +873,8 @@ const HELP = `bc — ByteCloud 命令行客户端
 
 配置文件：
   ~/.config/bytecloud/client.json        OAuth 客户端 id + secret，可选 base_url（跨机器共用，0600）
-  ~/.config/bytecloud/credentials.json   本机 token（bc auth 生成，禁止跨机器拷贝，0600）
+  ~/.config/bytecloud/credentials.json   token（bc auth 生成，可整份拷到新机器，0600）
+  ~/.config/bytecloud/account.json       云盘账号密码，仅 bc auth --headless 兜底读取（0600）
 
 环境变量：
   BYTECLOUD_URL              站点地址，默认 ${DEFAULT_BASE_URL}
@@ -757,10 +882,13 @@ const HELP = `bc — ByteCloud 命令行客户端
   BYTECLOUD_CLIENT_SECRET    已有 OAuth 客户端 secret
   BYTECLOUD_ADMIN_EMAIL      管理员邮箱（用于自动创建 OAuth 客户端）
   BYTECLOUD_ADMIN_PASSWORD   管理员密码
+  BYTECLOUD_EMAIL            云盘账号邮箱（bc auth --headless）
+  BYTECLOUD_PASSWORD         云盘账号密码（bc auth --headless）
 
 优先级：
   站点地址    --url > BYTECLOUD_URL > client.json 的 base_url > ${DEFAULT_BASE_URL}
   客户端身份  client.json > BYTECLOUD_CLIENT_ID/SECRET > 管理员账号现场创建
+  账号密码    BYTECLOUD_EMAIL / BYTECLOUD_PASSWORD > account.json（仅 bc auth --headless）
 `
 
 async function main() {

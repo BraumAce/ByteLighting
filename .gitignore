@@ -27,5 +27,6 @@ raw/inbox/processed/
 # ByteCloud 凭据（绝不能提交）
 client.json
 credentials.json
+account.json
 .env
 .env.*
