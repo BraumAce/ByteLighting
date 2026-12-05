@@ -4,6 +4,7 @@
  *
  * 用法：
  *   bc auth                    一次性浏览器授权，落地 token 到 ~/.config/bytecloud/credentials.json
+ *                              （OAuth 客户端身份优先读 ~/.config/bytecloud/client.json）
  *   bc put <文件> [--dir D]    上传到 ByteCloud 并生成稳定外链，输出 Markdown
  *   bc link <云端路径>          为已在云端的文件生成/复用外链
  *   bc ls <云端目录>            列出目录内容
@@ -26,6 +27,9 @@ const DEFAULT_BASE_URL = 'https://cloud.bytelighting.cn'
 const DEFAULT_ROOT_DIR = 'ByteLighting'
 const CONFIG_DIR = join(homedir(), '.config', 'bytecloud')
 const CREDENTIALS_FILE = join(CONFIG_DIR, 'credentials.json')
+// 客户端身份（client_id / client_secret）与 token 分开存放：
+// client.json 由管理员分发到各机器，token 由各机器自己 bc auth 生成
+const CLIENT_FILE = join(CONFIG_DIR, 'client.json')
 const CALLBACK_PORT = 8765
 const CALLBACK_PATH = '/callback'
 const OAUTH_SCOPES = ['openid', 'offline_access', 'Files.Read', 'Files.Write']
@@ -80,6 +84,57 @@ function loadCredentials() {
 function saveCredentials(credentials) {
   mkdirSync(CONFIG_DIR, { recursive: true, mode: 0o700 })
   writeFileSync(CREDENTIALS_FILE, `${JSON.stringify(credentials, null, 2)}\n`, { mode: 0o600 })
+}
+
+/** 读取分发的客户端身份文件（~/.config/bytecloud/client.json） */
+function loadClientFile() {
+  if (!existsSync(CLIENT_FILE)) return null
+  try {
+    const client = JSON.parse(readFileSync(CLIENT_FILE, 'utf8'))
+    if (!client?.id || !client?.secret) {
+      fail(`客户端文件缺少 id / secret：${CLIENT_FILE}`)
+    }
+    return { id: client.id, secret: client.secret, base_url: client.base_url }
+  } catch (err) {
+    if (err?.message?.startsWith('客户端文件')) throw err
+    fail(`客户端文件损坏：${CLIENT_FILE}（${err.message}）`)
+  }
+}
+
+/**
+ * 尽力读取 client.json 里可选的 base_url。
+ * 文件缺失 / 解析失败 / 字段缺失都返回 null，身份校验仍由 loadClientFile() 负责。
+ */
+function loadClientBaseUrl() {
+  if (!existsSync(CLIENT_FILE)) return null
+  let client
+  try {
+    client = JSON.parse(readFileSync(CLIENT_FILE, 'utf8'))
+  } catch {
+    return null
+  }
+  const baseUrl = typeof client?.base_url === 'string' ? client.base_url.trim() : ''
+  if (!baseUrl) return null
+  if (!/^https?:\/\//i.test(baseUrl)) {
+    warn(`忽略 ${CLIENT_FILE} 中无效的 base_url：${baseUrl}`)
+    return null
+  }
+  return baseUrl.replace(/\/+$/, '')
+}
+
+/** 站点地址优先级：--url > BYTECLOUD_URL > client.json 的 base_url > 默认 */
+function resolveBaseUrl(flags = {}) {
+  if (flags.url !== undefined && typeof flags.url !== 'string') {
+    fail('参数 --url 需要一个站点地址，例如：bc auth --url https://cloud.example.com')
+  }
+  const explicit = flags.url || process.env.BYTECLOUD_URL
+  if (explicit) return explicit.replace(/\/+$/, '')
+  const fromFile = loadClientBaseUrl()
+  if (fromFile) {
+    log(`使用 ${CLIENT_FILE} 中的站点地址 ${fromFile}`)
+    return fromFile
+  }
+  return DEFAULT_BASE_URL
 }
 
 function openBrowser(url) {
@@ -420,8 +475,14 @@ function waitForCode({ authorizeUrl, state, port }) {
   })
 }
 
-/** 取得 OAuth 客户端：优先本地配置，其次环境变量，最后用管理员账号调 admin API 创建 */
+/** 取得 OAuth 客户端：本地 client.json → 环境变量 → 本机已有凭据 → 管理员账号现场创建 */
 async function resolveClient(flags, baseUrl) {
+  const fileClient = loadClientFile()
+  if (fileClient) {
+    log(`使用 ${CLIENT_FILE} 中的 OAuth 客户端`)
+    return { id: fileClient.id, secret: fileClient.secret }
+  }
+
   const envId = process.env.BYTECLOUD_CLIENT_ID
   const envSecret = process.env.BYTECLOUD_CLIENT_SECRET
   if (envId && envSecret) {
@@ -434,8 +495,9 @@ async function resolveClient(flags, baseUrl) {
   if (!email || !password) {
     fail(
       '未找到 OAuth 客户端。请任选其一：\n' +
-        '  1) 设置 BYTECLOUD_CLIENT_ID / BYTECLOUD_CLIENT_SECRET（服务端已建好的客户端）\n' +
-        '  2) 设置 BYTECLOUD_ADMIN_EMAIL / BYTECLOUD_ADMIN_PASSWORD，脚本会用管理员账号自动创建客户端',
+        `  1) 把管理员给的客户端文件放到 ${CLIENT_FILE}（推荐，跨机器就用这个）\n` +
+        '  2) 设置 BYTECLOUD_CLIENT_ID / BYTECLOUD_CLIENT_SECRET（服务端已建好的客户端）\n' +
+        '  3) 设置 BYTECLOUD_ADMIN_EMAIL / BYTECLOUD_ADMIN_PASSWORD，脚本会用管理员账号自动创建客户端',
     )
   }
 
@@ -475,7 +537,7 @@ async function resolveClient(flags, baseUrl) {
 }
 
 async function cmdAuth(flags) {
-  const baseUrl = (flags.url || process.env.BYTECLOUD_URL || DEFAULT_BASE_URL).replace(/\/+$/, '')
+  const baseUrl = resolveBaseUrl(flags)
   const port = Number(flags.port || CALLBACK_PORT)
 
   let credentials = loadCredentials() || {}
@@ -651,7 +713,7 @@ function collectLinks(dir) {
       } else if (entry.name.endsWith('.md')) {
         const content = readFileSync(full, 'utf8')
         for (const match of content.matchAll(
-          /https?:\/\/[^)\s"']*\/f\/[A-Za-z0-9]+\/[^)\s"']+/g,
+          /https?:\/\/[^)\s"']*\/f\/[A-Za-z0-9_-]+\/[^)\s"']+/g,
         )) {
           found.add(match[0])
         }
@@ -668,6 +730,7 @@ const HELP = `bc — ByteCloud 命令行客户端
 
   bc auth [--url URL] [--email E --password P] [--port 8765]
       一次性浏览器授权（PKCE），token 保存到 ~/.config/bytecloud/credentials.json
+      OAuth 客户端身份优先读 ~/.config/bytecloud/client.json（管理员分发，全机器共用）
 
   bc put <本地文件> [--dir 子目录]
       上传到 ByteLighting 目录并生成外链，输出可直接粘贴的 Markdown
@@ -684,12 +747,20 @@ const HELP = `bc — ByteCloud 命令行客户端
   bc check [--src src]
       扫描仓库内所有云盘外链并探测可用性
 
+配置文件：
+  ~/.config/bytecloud/client.json        OAuth 客户端 id + secret，可选 base_url（跨机器共用，0600）
+  ~/.config/bytecloud/credentials.json   本机 token（bc auth 生成，禁止跨机器拷贝，0600）
+
 环境变量：
   BYTECLOUD_URL              站点地址，默认 ${DEFAULT_BASE_URL}
   BYTECLOUD_CLIENT_ID        已有 OAuth 客户端 GUID
   BYTECLOUD_CLIENT_SECRET    已有 OAuth 客户端 secret
   BYTECLOUD_ADMIN_EMAIL      管理员邮箱（用于自动创建 OAuth 客户端）
   BYTECLOUD_ADMIN_PASSWORD   管理员密码
+
+优先级：
+  站点地址    --url > BYTECLOUD_URL > client.json 的 base_url > ${DEFAULT_BASE_URL}
+  客户端身份  client.json > BYTECLOUD_CLIENT_ID/SECRET > 管理员账号现场创建
 `
 
 async function main() {

@@ -23,3 +23,9 @@ src/.obsidian/
 docs/superpowers/
 raw/inbox/processed/
 .claude/settings.local.json
+
+# ByteCloud 凭据（绝不能提交）
+client.json
+credentials.json
+.env
+.env.*
