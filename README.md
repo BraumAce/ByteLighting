@@ -54,3 +54,11 @@ ByteLighting -- BraumAce's Blog，记录工程实践、知识沉淀与学习笔�
 如果有疑问或者发现错误，可以在相应的 Issues 进行提问或勘误，也可以在 [ByteLighting](https://blog.bytelighting.cn) 网站对应的文章底部留言。
 
 如果喜欢或者有所启发，欢迎 Star!
+
+### GitHub Actions 双目标部署
+
+- GitHub Pages 继续从 `gh-pages` 发布。构建使用项目路径 `/ByteLighting/`，云服务器构建保留根路径 `/`。
+- 云服务器任务复用现有裸 Git 仓库及服务端发布钩子。`deploy.sh` 保留为手动备用，避免同时运行手动部署和 CI。
+- 在仓库的 `blog-production` Environment 中，仅允许 `main` 部署。设置环境变量 `BLOG_REMOTE` 为博客发布仓库的 SSH 地址；设置环境 Secrets `BLOG_SSH_KEY` 和 `BLOG_SSH_KNOWN_HOSTS`。
+- 使用独立 SSH 密钥，不使用管理员登录密钥。请在服务器端限制该密钥只能对单个发布仓库执行 `git-upload-pack` 和 `git-receive-pack`，并通过可信来源核对服务器主机公钥。
+- 首次从 `main` 手动运行「部署文档」，核对生产域名返回新的 `deployment-version.txt` 后，再设置**仓库级** Actions 变量 `BLOG_AUTO_DEPLOY=true`。未设置时，普通推送不会触发云服务器任务。

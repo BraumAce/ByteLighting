@@ -2,16 +2,20 @@
 name: 部署文档
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   deploy-gh-pages:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v3
@@ -33,6 +37,7 @@ jobs:
 
       - name: 构建文档
         env:
+          BYTELIGHTING_BASE: /ByteLighting/
           NODE_OPTIONS: --max_old_space_size=8192
         run: |-
           npm run docs:build
@@ -44,3 +49,34 @@ jobs:
           # 部署文档
           branch: gh-pages
           folder: src/.vuepress/dist
+
+  deploy-cloud:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.BLOG_AUTO_DEPLOY == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: blog-production
+    concurrency:
+      group: bytelighting-cloud-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v3
+        with:
+          node-version: 20
+          cache: npm
+      - name: 安装依赖
+        run: npm ci
+      - name: 构建云服务器版本
+        env:
+          NODE_OPTIONS: --max_old_space_size=8192
+        run: npm run docs:build
+      - name: 发布并验证自定义域名
+        env:
+          BLOG_REMOTE: ${{ vars.BLOG_REMOTE }}
+          BLOG_SITE_URL: https://blog.bytelighting.cn
+          BLOG_SSH_KEY: ${{ secrets.BLOG_SSH_KEY }}
+          BLOG_SSH_KNOWN_HOSTS: ${{ secrets.BLOG_SSH_KNOWN_HOSTS }}
+        run: bash scripts/deploy-cloud-ci.sh

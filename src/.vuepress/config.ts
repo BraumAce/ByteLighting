@@ -8,7 +8,7 @@ import theme from "./theme.js";
 const __dirname = getDirname(import.meta.url);
 
 export default defineUserConfig({
-//   base: "/ByteLighting/",
+  base: process.env.BYTELIGHTING_BASE === "/ByteLighting/" ? "/ByteLighting/" : "/",
 
   lang: "zh-CN",
   title: "ByteLighting",
