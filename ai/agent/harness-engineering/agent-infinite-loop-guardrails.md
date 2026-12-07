@@ -249,28 +249,52 @@ LangChain `AgentExecutor` 的 `max_iterations`、CrewAI 的 `max_iter` 与 `step
 迭代上限只限制单次运行的轮数：后轮更贵，而许多次都在上限内的运行仍会累加。要封住账单，必须再配一个单次运行的成本上限，以及一个 API key 的额度上限。
 :::
 
-不用 Agent SDK 也能把这套逻辑移植到任何循环里。下面这段对着 chat completions API 写，三次运行都在四步之内、$0.002 以下停住 Mistral Large 4：
+不用 Agent SDK，也可以在 Chat Completions 的循环里加上重复检测、轮次上限和成本上限。这里演示简化版：同一轮的相同调用只计一次，连续三轮出现才拦截；被拦截的调用不执行，但仍要按原 ID 返回一条工具结果。
 
 ```python
-# 伪代码：把三道防线移植到裸 chat completions 循环
-seen = {}            # (工具名, 归一化参数) -> 连续重复次数
+import json
+
+steps = 0
 total_cost = 0.0
+previous_streaks = {}
 
 while steps < MAX_STEPS and total_cost < MAX_COST:
-    resp = client.chat.completions.create(model=MODEL, messages=messages, tools=tools)
-    total_cost += resp.usage.cost          # OpenRouter 在 usage 里返回 cost
-    if not resp.choices[0].message.tool_calls:
-        break                              # 模型不再请求工具，这是唯一的正常出口
-
-    for call in resp.choices[0].message.tool_calls:
-        key = (call.function.name, normalize(json.loads(call.function.arguments)))
-        seen[key] = seen.get(key, 0) + 1
-        if seen[key] >= 3:                 # 第三次重复：不执行，直接回一句「此路不通」
-            messages.append(tool_message(call.id, "Blocked: tell the user what went wrong"))
-            continue
-        messages.append(tool_message(call.id, run_tool(call)))
+    resp = client.chat.completions.create(
+        model=MODEL, messages=messages, tools=tools
+    )
     steps += 1
+    total_cost += resp.usage.cost  # OpenRouter 返回的本次请求费用
+
+    msg = resp.choices[0].message
+    messages.append(msg)  # 先保存 assistant 消息，再写工具结果
+    calls = msg.tool_calls or []
+    if not calls:
+        break
+
+    # normalize 返回可作字典键的归一化参数
+    keyed_calls = [
+        (call, (call.function.name,
+                normalize(json.loads(call.function.arguments))))
+        for call in calls
+    ]
+
+    # 同一指纹每轮只加一次；本轮没出现的指纹不保留
+    current_streaks = {
+        key: previous_streaks.get(key, 0) + 1
+        for key in {key for _, key in keyed_calls}
+    }
+
+    for call, key in keyed_calls:
+        if current_streaks[key] >= 3:
+            result = "Blocked: repeated tool call. Try another approach."
+        else:
+            result = run_tool(call)
+        messages.append(tool_message(call.id, result))
+
+    previous_streaks = current_streaks
 ```
+
+示例省略 `normalize`、`run_tool` 和 `tool_message` 的实现。成本按响应结算，达到上限后不再发起下一次模型请求，但当前请求的费用可能已经超限。消息格式参见 [OpenRouter 工具调用示例](https://openrouter.ai/blog/tutorials/tool-calling/)。
 
 ## 6. 防线四 API Key 额度上限
 
