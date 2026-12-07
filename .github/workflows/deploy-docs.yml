@@ -12,7 +12,10 @@ permissions:
 
 jobs:
   deploy-gh-pages:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    concurrency:
+      group: bytelighting-github-pages
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       contents: write
