@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/leetcode/nowcoder-mock-exam.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/nowcoder-mock-exam.md
 ---
 # 牛客模考题
 

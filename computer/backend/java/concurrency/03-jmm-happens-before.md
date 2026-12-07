@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/03-jmm-happens-before.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/03-jmm-happens-before.md
 ---
 # Java 内存模型及 happens-before
 

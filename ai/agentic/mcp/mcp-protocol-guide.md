@@ -1,5 +1,5 @@
 ---
-url: 'https://blog.bytelighting.cn/ai/agentic/mcp/mcp-protocol-guide.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/ai/agentic/mcp/mcp-protocol-guide.md'
 ---
 MCP（Model Context Protocol，模型上下文协议）是一个把 AI 应用连接到外部系统的开放协议。它解决的不是“模型怎么推理”，而是“AI Host 如何以统一方式发现上下文、读取数据、调用工具、触发工作流，并把这些能力放在可协商、可隔离、可审计的协议边界内”。
 

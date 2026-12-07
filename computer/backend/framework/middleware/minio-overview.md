@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/framework/middleware/minio-overview.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/middleware/minio-overview.md
 ---
 # MinIO 概述
 

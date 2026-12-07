@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/system-design/comment/comment-system-storage.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/system-design/comment/comment-system-storage.md
 ---
 # 评论系统和可用性设计
 

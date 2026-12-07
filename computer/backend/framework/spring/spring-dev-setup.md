@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/framework/spring/spring-dev-setup.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/spring-dev-setup.md
 ---
 # Spring 开发准备
 

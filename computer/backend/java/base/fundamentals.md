@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/java/base/fundamentals.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/base/fundamentals.md
 ---
 # Java 基础知识
 

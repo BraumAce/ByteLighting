@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/binary-tree-right-side-view.md
 ---
 # 二叉树的右视图

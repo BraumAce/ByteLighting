@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/framework/middleware/minio-deployment.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/middleware/minio-deployment.md
 ---
 # MinIO 安装与部署
 

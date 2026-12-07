@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/swap-nodes-in-pairs.md
 ---
 # 两两交换链表中的节点

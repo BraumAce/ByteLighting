@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/project/mianshiba-backend.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/project/mianshiba-backend.md
 ---
 # 第二期 - 后端开发
 

@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/merge-k-sorted-lists.md
 ---
 # 合并 K 个升序链表

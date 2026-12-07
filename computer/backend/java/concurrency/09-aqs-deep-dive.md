@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/09-aqs-deep-dive.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/09-aqs-deep-dive.md
 ---
 # 深入理解 AQS
 

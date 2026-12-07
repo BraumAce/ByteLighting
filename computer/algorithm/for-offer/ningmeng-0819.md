@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/ningmeng-0819.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/ningmeng-0819.md
 ---
 # 柠檬微趣笔试 - 0819
 

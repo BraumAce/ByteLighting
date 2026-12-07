@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/binary-tree-diameter.md
 ---
 # 二叉树的直径

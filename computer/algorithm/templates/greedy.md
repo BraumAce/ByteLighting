@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/templates/greedy.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/templates/greedy.md
 ---
 # 贪心
 

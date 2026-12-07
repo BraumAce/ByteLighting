@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/shenzhenfu-0910.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/shenzhenfu-0910.md
 ---
 # 深信服笔试 - 0910
 

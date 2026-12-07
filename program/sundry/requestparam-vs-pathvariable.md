@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/program/sundry/requestparam-vs-pathvariable.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/program/sundry/requestparam-vs-pathvariable.md
 ---
 # @RequestParam 和 @PathVariable 的区别
 

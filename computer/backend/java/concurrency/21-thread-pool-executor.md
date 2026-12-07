@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/21-thread-pool-executor.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/21-thread-pool-executor.md
 ---
 # 线程池 ThreadPoolExecutor 实现原理
 

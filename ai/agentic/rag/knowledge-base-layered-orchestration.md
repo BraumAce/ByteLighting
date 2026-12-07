@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/ai/agentic/rag/knowledge-base-layered-orchestration.md
+  https://blog.bytelighting.cn/ByteLighting/ai/agentic/rag/knowledge-base-layered-orchestration.md
 ---
 # 知识库分层编排：从 RAG 到 Agent-native Knowledge Context Layer
 

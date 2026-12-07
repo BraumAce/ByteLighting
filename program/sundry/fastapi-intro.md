@@ -1,5 +1,5 @@
 ---
-url: 'https://blog.bytelighting.cn/program/sundry/fastapi-intro.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/sundry/fastapi-intro.md'
 ---
 # FastAPI -- 构建高性能 API 的 Web 框架
 

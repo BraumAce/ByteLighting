@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/project/mianshiba-intro.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/project/mianshiba-intro.md
 ---
 # 第一期 - 项目介绍
 

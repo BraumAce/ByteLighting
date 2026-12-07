@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/baidu-1015.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/baidu-1015.md
 ---
 # 百度笔试 - 1015
 

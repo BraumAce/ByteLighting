@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/huice-1002.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/huice-1002.md
 ---
 # 慧策笔试 - 1002
 

@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/system-design/pattern/sofa-architecture-pattern.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/system-design/pattern/sofa-architecture-pattern.md
 ---
 # SOFA 架构模式
 

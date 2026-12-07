@@ -1,5 +1,5 @@
 ---
-url: 'https://blog.bytelighting.cn/program/sundry/java-local-cache.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/sundry/java-local-cache.md'
 ---
 # Java 实现本地缓存的几种方式
 

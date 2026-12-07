@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/notes/search-algorithms.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/search-algorithms.md
 ---
 # 搜索
 

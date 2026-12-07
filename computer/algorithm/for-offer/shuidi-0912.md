@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/shuidi-0912.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/shuidi-0912.md
 ---
 # 水滴笔试 - 0912
 

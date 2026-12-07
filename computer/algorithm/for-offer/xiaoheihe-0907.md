@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/xiaoheihe-0907.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/xiaoheihe-0907.md
 ---
 # 小黑盒笔试 - 0907
 

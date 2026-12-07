@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/04-synchronized.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/04-synchronized.md
 ---
 # 彻底理解 synchronized
 

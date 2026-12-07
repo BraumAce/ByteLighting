@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/implement-trie.md
 ---
 # 实现 Trie（前缀树）

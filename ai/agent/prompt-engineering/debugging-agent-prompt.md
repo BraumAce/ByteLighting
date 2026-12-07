@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/ai/agent/prompt-engineering/debugging-agent-prompt.md
+  https://blog.bytelighting.cn/ByteLighting/ai/agent/prompt-engineering/debugging-agent-prompt.md
 ---
 # "写法 + 测评" —— 调试 Agent 的 Prompt
 

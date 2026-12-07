@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/ruankao/system-architect-design/software-reliability.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/system-architect-design/software-reliability.md
 ---
 # 软件可靠性
 

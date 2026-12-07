@@ -1,5 +1,7 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/leetcode/hot 100/sort-list.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
+  100/sort-list.md
 ---
 # 排序链表
 

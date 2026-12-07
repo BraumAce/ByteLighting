@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/notes/union-find.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/union-find.md
 ---
 # 并查集
 

@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/08-lock-and-aqs-intro.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/08-lock-and-aqs-intro.md
 ---
 # 初识 Lock 与 AQS
 

@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/19-blocking-queue.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/19-blocking-queue.md
 ---
 # 并发容器之 BlockingQueue
 

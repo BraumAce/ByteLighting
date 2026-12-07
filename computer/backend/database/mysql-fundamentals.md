@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/database/mysql-fundamentals.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/database/mysql-fundamentals.md
 ---
 # MySQL 基础知识
 

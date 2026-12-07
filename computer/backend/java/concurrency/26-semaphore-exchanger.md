@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/26-semaphore-exchanger.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/26-semaphore-exchanger.md
 ---
 # Java并发工具类 - Semaphore，Exchanger
 

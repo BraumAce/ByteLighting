@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/ai/agent/agentic-engineering/llm-agent-dev-resources.md
+  https://blog.bytelighting.cn/ByteLighting/ai/agent/agentic-engineering/llm-agent-dev-resources.md
 ---
 # 大模型应用与 Agent 开发资料
 

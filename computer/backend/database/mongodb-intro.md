@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/database/mongodb-intro.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/database/mongodb-intro.md
 ---
 # 半小时入门 MongoDB
 

@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/27-producer-consumer.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/27-producer-consumer.md
 ---
 # 一篇文章彻底弄懂生产者 - 消费者问题
 

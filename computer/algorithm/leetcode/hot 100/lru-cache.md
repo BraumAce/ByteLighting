@@ -1,5 +1,7 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/leetcode/hot 100/lru-cache.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
+  100/lru-cache.md
 ---
 # LRU 缓存
 

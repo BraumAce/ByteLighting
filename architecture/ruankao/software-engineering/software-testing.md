@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/ruankao/software-engineering/software-testing.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/software-engineering/software-testing.md
 ---
 # 软件测试
 

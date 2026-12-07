@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/notes/a-star-algorithm.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/a-star-algorithm.md
 ---
 # A\* 算法
 

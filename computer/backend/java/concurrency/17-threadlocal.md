@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/17-threadlocal.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/17-threadlocal.md
 ---
 # 并发容器之 ThreadLocal
 

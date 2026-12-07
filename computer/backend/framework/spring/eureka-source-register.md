@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/framework/spring/eureka-source-register.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/eureka-source-register.md
 ---
 # Eureka 源码 - 注册过程
 

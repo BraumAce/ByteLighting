@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/ruankao/software-engineering/requirements-engineering.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/software-engineering/requirements-engineering.md
 ---
 # 需求工程
 

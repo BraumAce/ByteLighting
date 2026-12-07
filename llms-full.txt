@@ -1,5 +1,5 @@
 ---
-url: 'https://blog.bytelighting.cn/ai/index.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/ai/index.md'
 ---
 # AI
 聚焦大模型技术栈与 AI 应用工程实践，记录从提示词设计、RAG 系统构建到 Agent 落地的全链路知识。既有对 LLM 原理的理解，也有实际开发中踩坑与总结。
@@ -12,7 +12,7 @@ url: 'https://blog.bytelighting.cn/ai/index.md'
 
 ---
 url: >-
-  https://blog.bytelighting.cn/ai/agent/agentic-engineering/llm-agent-dev-resources.md
+  https://blog.bytelighting.cn/ByteLighting/ai/agent/agentic-engineering/llm-agent-dev-resources.md
 ---
 # 大模型应用与 Agent 开发资料
 
@@ -64,7 +64,7 @@ author：[@princekrampah](https://medium.com/@princekrampah), [𝐀𝐈 𝐦𝐨
 
 ---
 url: >-
-  https://blog.bytelighting.cn/ai/agent/agentic-engineering/mini-agent-from-scratch.md
+  https://blog.bytelighting.cn/ByteLighting/ai/agent/agentic-engineering/mini-agent-from-scratch.md
 ---
 # 从零撸 Mini Agent 框架，彻底搞懂 LLM 底层
 框架封装得越好，原理就藏得越深。本文用纯 Java + OkHttp + Jackson 从零写一个约 300 行的 Mini Agent，把 LLM 调用、Tool Calling、ReAct 循环、上下文管理几个核心机制裸写一遍。读完再回头看 Spring AI、LangChain4j 的源码或任何一篇 Agent 论文，会顺畅许多。
@@ -681,7 +681,7 @@ public class MiniAgent {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/ai/agent/context-engineering/context-engineering.md
+  https://blog.bytelighting.cn/ByteLighting/ai/agent/context-engineering/context-engineering.md
 ---
 # 上下文工程 —— 解锁大模型真正潜力的关键
 
@@ -801,7 +801,7 @@ Andrej Karpathy 一个推特火了一个新词，就能让这个工作成为业�
 
 ---
 url: >-
-  https://blog.bytelighting.cn/ai/agent/harness-engineering/agent-infinite-loop-guardrails.md
+  https://blog.bytelighting.cn/ByteLighting/ai/agent/harness-engineering/agent-infinite-loop-guardrails.md
 ---
 # Agent 死循环的成因与四层防护
 一个 agent 卡进死循环时，症状很单调：模型带着同样的参数反复调用同一个失败的工具，直到跑满迭代上限或者账单告警。根因不在模型，而在循环本身——没有任何一层代码在数「这是第几次尝试」，而每一轮重试又会把整段对话重新发一遍，成本随轮数滚雪球。
@@ -1197,7 +1197,7 @@ flowchart TB
 
 ---
 url: >-
-  https://blog.bytelighting.cn/ai/agent/harness-engineering/openclaw-hermes-claude-code.md
+  https://blog.bytelighting.cn/ByteLighting/ai/agent/harness-engineering/openclaw-hermes-claude-code.md
 ---
 # OpenClaw、Hermes、Claude Code 对比
 OpenClaw、Hermes、Claude Code 是 Harness Engineering 在不同问题域上沉淀出的三种范式：让 Agent 能干活、让 Agent 越用越强、让 Agent 干得稳。本文从架构、记忆、工具、上下文、安全五个维度横向拆解，看清这三条演进路径背后的设计取舍。
@@ -1561,7 +1561,7 @@ Hook 支持四种事件：
 
 ---
 url: >-
-  https://blog.bytelighting.cn/ai/agent/prompt-engineering/debugging-agent-prompt.md
+  https://blog.bytelighting.cn/ByteLighting/ai/agent/prompt-engineering/debugging-agent-prompt.md
 ---
 # "写法 + 测评" —— 调试 Agent 的 Prompt
 
@@ -1750,7 +1750,7 @@ LLM-as-judge 的最小做法：给评审模型一份量表和结构化输出格�
 
 ---
 url: >-
-  https://blog.bytelighting.cn/ai/agent/prompt-engineering/prompt-best-practices.md
+  https://blog.bytelighting.cn/ByteLighting/ai/agent/prompt-engineering/prompt-best-practices.md
 ---
 # Prompt 最佳实践
 
@@ -1896,7 +1896,7 @@ System Prompt 最佳实践：system prompt（系统提示）指的是模型在�
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/ai/agentic/mcp/mcp-protocol-guide.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/ai/agentic/mcp/mcp-protocol-guide.md'
 ---
 # MCP 规范入门
 MCP（Model Context Protocol，模型上下文协议）是一个把 AI 应用连接到外部系统的开放协议。它解决的不是“模型怎么推理”，而是“AI Host 如何以统一方式发现上下文、读取数据、调用工具、触发工作流，并把这些能力放在可协商、可隔离、可审计的协议边界内”。
@@ -2157,7 +2157,7 @@ Schema 不是安全策略本身。它只能说明“形状是否正确”，不�
 
 ---
 url: >-
-  https://blog.bytelighting.cn/ai/agentic/rag/knowledge-base-layered-orchestration.md
+  https://blog.bytelighting.cn/ByteLighting/ai/agentic/rag/knowledge-base-layered-orchestration.md
 ---
 # 知识库分层编排：从 RAG 到 Agent-native Knowledge Context Layer
 
@@ -2249,7 +2249,8 @@ Microsoft GraphRAG 是对 Naive RAG 的结构化升级：先构建知识图谱 �
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/ai/agentic/rag/vector-drift-governance.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/ai/agentic/rag/vector-drift-governance.md
 ---
 # RAG 向量漂移治理：从概念辨析到索引生命周期
 一个上线半年的企业知识库 RAG，没人改过代码，向量库的容量曲线平稳上升，延迟、QPS、成功率三条监控曲线都健康。但客服开始抱怨：「问不到东西了」、「以前能查到的现在排在第三页」、「问 2024 年的政策结果给我推了 2022 年的版本」。
@@ -2727,7 +2728,7 @@ Faithfulness 0.95 不等于业务正确——LLM 只判断「答案是否忠实�
 
 ---
 url: >-
-  https://blog.bytelighting.cn/ai/agentic/skills/agent-skill-design-philosophy.md
+  https://blog.bytelighting.cn/ByteLighting/ai/agentic/skills/agent-skill-design-philosophy.md
 ---
 # Agent Skill 设计哲学：从联网场景到通用设计方法论
 
@@ -3044,7 +3045,7 @@ TDD 流程    安全检查清单    代码审查    联网调研    创意写作
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/ai/agentic/skills/agent-skills.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/ai/agentic/skills/agent-skills.md'
 ---
 # Agent Skills
 
@@ -3242,7 +3243,8 @@ https://mp.weixin.qq.com/s/UjZAqvkfk8AzpOoK1KV0yw
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/ai/agentic/skills/enterprise-skill-system.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/ai/agentic/skills/enterprise-skill-system.md
 ---
 # 企业级 AI Skill 体系
 
@@ -3611,7 +3613,7 @@ Skill 体系的价值，在于把模糊、不可控的 Prompt，升级为**标�
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/architecture/index.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/architecture/index.md'
 ---
 # 架构设计
 系统架构知识体系，包含常见分布式系统设计案例、软件架构风格与模式，以及软考系统架构师备考资料，覆盖从方案设计到落地实现的全过程。
@@ -3625,7 +3627,7 @@ url: 'https://blog.bytelighting.cn/architecture/index.md'
 
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/ruankao/software-engineering/component-based-engineering.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/software-engineering/component-based-engineering.md
 ---
 # 基于构件的软件工程（CBSE）
 
@@ -3860,7 +3862,7 @@ url: >-
 
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/ruankao/software-engineering/requirements-engineering.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/software-engineering/requirements-engineering.md
 ---
 # 需求工程
 
@@ -4073,7 +4075,7 @@ url: >-
 
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/ruankao/software-engineering/software-engineering.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/software-engineering/software-engineering.md
 ---
 # 软件工程
 
@@ -4546,7 +4548,7 @@ RUP 将软件开发生命周期划分为多个循环，每个循环生成产品�
 
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/ruankao/software-engineering/software-testing.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/software-engineering/software-testing.md
 ---
 # 软件测试
 
@@ -4806,7 +4808,7 @@ url: >-
 
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/ruankao/software-engineering/software-tools.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/software-engineering/software-tools.md
 ---
 # 软件系统环境与工具
 
@@ -4866,7 +4868,7 @@ url: >-
 
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/ruankao/system-analysis-design/design-patterns.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/system-analysis-design/design-patterns.md
 ---
 # 设计模式
 
@@ -5099,7 +5101,7 @@ url: >-
 
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/ruankao/system-analysis-design/system-analysis-design.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/system-analysis-design/system-analysis-design.md
 ---
 # 系统分析与设计
 
@@ -5558,7 +5560,7 @@ url: >-
 
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/ruankao/system-architect-design/architecture-quality.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/system-architect-design/architecture-quality.md
 ---
 # 架构质量属性与评估
 
@@ -5851,7 +5853,7 @@ url: >-
 
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/ruankao/system-architect-design/software-architecture-styles.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/system-architect-design/software-architecture-styles.md
 ---
 # 软件架构风格
 
@@ -6127,7 +6129,7 @@ url: >-
 
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/ruankao/system-architect-design/software-reliability.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/system-architect-design/software-reliability.md
 ---
 # 软件可靠性
 
@@ -6190,7 +6192,7 @@ url: >-
 
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/ruankao/system-architect-design/software-system-architecture.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/system-architect-design/software-system-architecture.md
 ---
 # 软件系统架构
 
@@ -6605,7 +6607,7 @@ MVC 把应用程序分为 3 种对象类型：
 
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/system-design/comment/bilibili-comment-system.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/system-design/comment/bilibili-comment-system.md
 ---
 # B站评论系统架构设计
 
@@ -6969,7 +6971,7 @@ background: rgba(221, 236, 245, 1)
 
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/system-design/comment/comment-system-design.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/system-design/comment/comment-system-design.md
 ---
 # 评论系统功能和架构设计
 
@@ -7074,7 +7076,7 @@ comment 作为 BFF，是面向端，面向平台，面向业务组合的服务�
 
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/system-design/comment/comment-system-storage.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/system-design/comment/comment-system-storage.md
 ---
 # 评论系统和可用性设计
 
@@ -7222,7 +7224,7 @@ sorted set 是要增量追加的，因此必须判定 key 存在，才能 zdd。
 
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/system-design/pattern/design-patterns-ai-era.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/system-design/pattern/design-patterns-ai-era.md
 ---
 # 设计模式已死？—— AI 时代设计模式的永恒价值
 
@@ -7289,7 +7291,7 @@ url: >-
 
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/system-design/pattern/lease-lock-and-pool-deadlock.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/system-design/pattern/lease-lock-and-pool-deadlock.md
 ---
 # 从连接池自死锁到行锁互斥：两次全站 503 背后的并发设计复盘
 一套基于 Spring Boot 与 PostgreSQL 的多节点后端服务，曾接连经历两次症状几乎一致的线上故障：全站接口突然持续返回 `503`，WebSocket 长连接批量断开，且流量回落后系统无法自愈，只能靠重启进程恢复。
@@ -7549,7 +7551,7 @@ LeaseState probeWithSavepoint(Connection conn, String instanceId, long lockTimeo
 
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/system-design/pattern/sofa-architecture-pattern.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/system-design/pattern/sofa-architecture-pattern.md
 ---
 # SOFA 架构模式
 
@@ -7750,7 +7752,7 @@ util 层则提供了基础的公用的工具服务，包括公共常量，枚举
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/index.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/computer/algorithm/index.md'
 ---
 # 算法
 系统梳理数据结构与算法核心知识，覆盖常见面试题型分类、LeetCode 分类题解，以及可复用的算法模板。理解原理与应试实战并重，适合备战技术面试和日常查阅。
@@ -7765,7 +7767,8 @@ url: 'https://blog.bytelighting.cn/computer/algorithm/index.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/360-0914.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/360-0914.md
 ---
 # 360笔试 - 0914
 
@@ -7923,7 +7926,8 @@ int main() {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/58tongcheng-0920.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/58tongcheng-0920.md
 ---
 # 58同城笔试 - 0920
 
@@ -8124,7 +8128,8 @@ class Solution {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/baidu-1015.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/baidu-1015.md
 ---
 # 百度笔试 - 1015
 
@@ -8280,7 +8285,8 @@ public class Main {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/didi-0913.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/didi-0913.md
 ---
 # 滴滴笔试 - 0913
 
@@ -8426,7 +8432,8 @@ int main() {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/feiyu-1013.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/feiyu-1013.md
 ---
 # 飞鱼科技笔试 - 1013
 
@@ -8789,7 +8796,8 @@ public class Main {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/haoweilai-0906.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/haoweilai-0906.md
 ---
 # 好未来笔试 - 0906
 
@@ -8896,7 +8904,8 @@ bool isValid(string s) {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/huayu-1016.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/huayu-1016.md
 ---
 # 华宇信息笔试 - 1016
 
@@ -9066,7 +9075,8 @@ public class Main {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/huice-1002.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/huice-1002.md
 ---
 # 慧策笔试 - 1002
 
@@ -9146,7 +9156,8 @@ public int numSquares(int n) {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/jd-0824.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/jd-0824.md
 ---
 # 京东笔试 - 0824
 
@@ -9321,7 +9332,8 @@ int main() {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/luckin-1010.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/luckin-1010.md
 ---
 # 瑞幸笔试 - 1010
 
@@ -9412,7 +9424,8 @@ public class Solution {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/meituan-0824.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/meituan-0824.md
 ---
 # 美团笔试 - 0824
 
@@ -9567,7 +9580,8 @@ print(result)
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/meituan-0831.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/meituan-0831.md
 ---
 # 美团笔试 - 0831
 
@@ -9856,7 +9870,8 @@ int main() {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/ningmeng-0819.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/ningmeng-0819.md
 ---
 # 柠檬微趣笔试 - 0819
 
@@ -10290,7 +10305,8 @@ public class LeaderBoard {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/shenzhenfu-0910.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/shenzhenfu-0910.md
 ---
 # 深信服笔试 - 0910
 
@@ -10642,7 +10658,8 @@ int main() {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/shenzhou-1009.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/shenzhou-1009.md
 ---
 # 神州信息笔试 - 1009
 
@@ -10785,7 +10802,8 @@ public class Main {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/shuidi-0912.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/shuidi-0912.md
 ---
 # 水滴笔试 - 0912
 
@@ -10978,7 +10996,8 @@ public:
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/tongcheng-0924.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/tongcheng-0924.md
 ---
 # 同程旅行笔试 - 0924
 
@@ -11138,7 +11157,8 @@ public class Main {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/xiaoheihe-0907.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/xiaoheihe-0907.md
 ---
 # 小黑盒笔试 - 0907
 
@@ -11367,7 +11387,8 @@ int main() {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/xiaomi-1012.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/xiaomi-1012.md
 ---
 # 小米笔试 - 1012
 
@@ -11541,7 +11562,8 @@ public class Main {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/xiecheng-0905.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/xiecheng-0905.md
 ---
 # 携程笔试 - 0905
 
@@ -11830,7 +11852,8 @@ int main() {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/for-offer/yuxin-1012.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/yuxin-1012.md
 ---
 # 宇信科技笔试 - 1012
 
@@ -12022,7 +12045,7 @@ public class Main {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/add-two-numbers.md
 ---
 # 两数相加
@@ -12090,7 +12113,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/binary-tree-diameter.md
 ---
 # 二叉树的直径
@@ -12141,7 +12164,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/binary-tree-inorder.md
 ---
 # 二叉树的中序遍历
@@ -12276,7 +12299,7 @@ public:
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/binary-tree-level-order.md
 ---
 # 二叉树的层序遍历
@@ -12324,7 +12347,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/binary-tree-max-path-sum.md
 ---
 # 二叉树中的最大路径和
@@ -12350,7 +12373,7 @@ url: >-
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/binary-tree-right-side-view.md
 ---
 # 二叉树的右视图
@@ -12426,7 +12449,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/coin-change.md
 ---
 # 零钱兑换
@@ -12533,7 +12556,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/construct-binary-tree-from-preorder-and-inorder.md
 ---
 # 从前序与中序遍历序列构造二叉树
@@ -12659,7 +12682,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/copy-list-with-random-pointer.md
 ---
 # 随机链表的复制
@@ -12785,7 +12808,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/course-schedule.md
 ---
 # 课程表
@@ -12886,7 +12909,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/flatten-binary-tree-to-linked-list.md
 ---
 # 二叉树展开为链表
@@ -12971,7 +12994,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/house-robber.md
 ---
 # 打家劫舍
@@ -13069,7 +13092,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/implement-trie.md
 ---
 # 实现 Trie（前缀树）
@@ -13185,7 +13208,7 @@ class Trie {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/invert-binary-tree.md
 ---
 # 翻转二叉树
@@ -13228,7 +13251,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/kth-smallest-element-in-bst.md
 ---
 # 二叉搜索树中第K小的元素
@@ -13319,7 +13342,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/longest-common-subsequence.md
 ---
 # 最长公共子序列
@@ -13375,7 +13398,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/longest-increasing-subsequence.md
 ---
 # 最长递增子序列
@@ -13557,7 +13580,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/longest-valid-parentheses.md
 ---
 # 最长有效括号
@@ -13685,7 +13708,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/lowest-common-ancestor.md
 ---
 # 二叉树的最近公共祖先
@@ -13728,7 +13751,9 @@ class Solution {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/leetcode/hot 100/lru-cache.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
+  100/lru-cache.md
 ---
 # LRU 缓存
 
@@ -13852,7 +13877,7 @@ class LRUCache extends LinkedHashMap<Integer, Integer> {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/max-depth-of-binary-tree.md
 ---
 # 二叉树的最大深度
@@ -13917,7 +13942,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/maximum-product-subarray.md
 ---
 # 乘积最大子数组
@@ -13971,7 +13996,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/merge-k-sorted-lists.md
 ---
 # 合并 K 个升序链表
@@ -14047,7 +14072,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/number-of-islands.md
 ---
 # 岛屿数量
@@ -14230,7 +14255,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/partition-equal-subset-sum.md
 ---
 # 分割等和子集
@@ -14306,7 +14331,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/path-sum-iii.md
 ---
 # 路径总和 III
@@ -14358,7 +14383,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/perfect-squares.md
 ---
 # 完全平方数
@@ -14515,7 +14540,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/remove-nth-node-from-end.md
 ---
 # 删除链表的倒数第N个节点
@@ -14573,7 +14598,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/reverse-nodes-in-k-group.md
 ---
 # K 个一组翻转链表
@@ -14646,7 +14671,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/rotting-oranges.md
 ---
 # 腐烂的橘子
@@ -14781,7 +14806,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/sliding-window-maximum.md
 ---
 # 滑动窗口最大值
@@ -14829,7 +14854,9 @@ public:
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/leetcode/hot 100/sort-list.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
+  100/sort-list.md
 ---
 # 排序链表
 
@@ -14907,7 +14934,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/sorted-array-to-bst.md
 ---
 # 将有序数组转换为二叉搜索树
@@ -14954,7 +14981,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/swap-nodes-in-pairs.md
 ---
 # 两两交换链表中的节点
@@ -14998,7 +15025,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/symmetric-tree.md
 ---
 # 对称二叉树
@@ -15048,7 +15075,7 @@ class Solution {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/validate-binary-search-tree.md
 ---
 # 验证二叉搜索树
@@ -15162,7 +15189,9 @@ class Solution {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/leetcode/hot 100/word-break.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
+  100/word-break.md
 ---
 # 单词拆分
 
@@ -15246,7 +15275,8 @@ class Solution {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/leetcode/nowcoder-mock-exam.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/nowcoder-mock-exam.md
 ---
 # 牛客模考题
 
@@ -15760,7 +15790,7 @@ int main() {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/subtree-of-another-tree.md
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/subtree-of-another-tree.md
 ---
 # 另一棵树的子树
 
@@ -15810,7 +15840,8 @@ class Solution {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/notes/a-star-algorithm.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/a-star-algorithm.md
 ---
 # A\* 算法
 
@@ -16376,7 +16407,8 @@ int main()
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/notes/dfs-island-problems.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/dfs-island-problems.md
 ---
 # DFS之岛屿问题
 
@@ -16590,7 +16622,8 @@ int main(){
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/notes/dfs-maze-problems.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/dfs-maze-problems.md
 ---
 # DFS之迷宫问题
 
@@ -16837,7 +16870,8 @@ int main(){
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/notes/prefix-sum-problems.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/prefix-sum-problems.md
 ---
 # 前缀和相关题型
 
@@ -17145,7 +17179,8 @@ int main()
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/notes/recursion-problems.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/recursion-problems.md
 ---
 # 递归相关题型
 
@@ -17656,7 +17691,8 @@ int main()
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/notes/search-algorithms.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/search-algorithms.md
 ---
 # 搜索
 
@@ -18093,7 +18129,8 @@ int main()
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/notes/tips-and-tricks.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/tips-and-tricks.md
 ---
 # 一些经验和技巧
 
@@ -18473,7 +18510,8 @@ int minValue = *min_element(a, a + 2); //最小值
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/notes/union-find.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/union-find.md
 ---
 # 并查集
 
@@ -18788,7 +18826,8 @@ int main()
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/templates/basic-algorithms.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/templates/basic-algorithms.md
 ---
 # 基础算法
 
@@ -19589,7 +19628,8 @@ void merge(vector<PII> &segs)
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/templates/data-structures.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/templates/data-structures.md
 ---
 # 数据结构
 
@@ -20334,7 +20374,7 @@ int y = *--upper_bound(a.begin(), a.end(), x);
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/templates/dynamic-programming.md
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/templates/dynamic-programming.md
 ---
 # 动态规划
 
@@ -21528,7 +21568,8 @@ int main()
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/templates/greedy.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/templates/greedy.md
 ---
 # 贪心
 
@@ -21800,7 +21841,7 @@ int main()
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/templates/math.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/computer/algorithm/templates/math.md'
 ---
 # 数学知识
 
@@ -22794,7 +22835,8 @@ SG(G) = SG(G1) ^ SG(G2) ^ … ^ SG(Gm)
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/templates/search-and-graph.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/templates/search-and-graph.md
 ---
 # 搜索与图论
 
@@ -23640,7 +23682,7 @@ for (int i = 1; i <= n1; i ++ )
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/index.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/computer/backend/index.md'
 ---
 # 后端
 以 Java 生态为主线，覆盖语言基础、数据库原理与调优、Spring 全家桶 / MyBatis / 中间件等主流框架，以及实战项目复盘。从单机应用到分布式系统，兼顾理论深度与工程落地。
@@ -23655,7 +23697,8 @@ url: 'https://blog.bytelighting.cn/computer/backend/index.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/database/mongodb-intro.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/database/mongodb-intro.md
 ---
 # 半小时入门 MongoDB
 
@@ -24172,7 +24215,8 @@ true
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/database/mysql-fundamentals.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/database/mysql-fundamentals.md
 ---
 # MySQL 基础知识
 
@@ -25250,7 +25294,7 @@ drop  index  索引名  on  表名;
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/framework/middleware/minio-deployment.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/middleware/minio-deployment.md
 ---
 # MinIO 安装与部署
 
@@ -25406,7 +25450,7 @@ minio-server.exe uninstall
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/framework/middleware/minio-overview.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/middleware/minio-overview.md
 ---
 # MinIO 概述
 
@@ -25487,7 +25531,7 @@ Python SDK：<https://github.com/minio/minio-py>
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/framework/middleware/springboot-minio-integration.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/middleware/springboot-minio-integration.md
 ---
 # SpringBoot 整合 MinIO
 
@@ -25723,7 +25767,7 @@ MinioClient 对象是单例的，那么有没有线程安全问题呢？
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/framework/mybatis/mybatis-intro.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/mybatis/mybatis-intro.md
 ---
 # MyBatis 入门导航
 
@@ -25775,7 +25819,7 @@ MyBatis-Plus（简称 MP）是 MyBatis 的增强工具，在 MyBatis 的基础�
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/framework/mybatis/mybatis-plus-wrapper.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/mybatis/mybatis-plus-wrapper.md
 ---
 # MyBatis-Plus Wrapper 条件构造器
 
@@ -26476,7 +26520,7 @@ lambdaUpdateWrapper.set(User::getName, "李四");
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/framework/spring/eureka-console.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/eureka-console.md
 ---
 # Eureka 控制台详解
 
@@ -26602,7 +26646,7 @@ Last 1000 newly registered leases，这个列表里面会显示最后 1000 个�
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/framework/spring/eureka-source-register.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/eureka-source-register.md
 ---
 # Eureka 源码 - 注册过程
 
@@ -26831,7 +26875,7 @@ Eureka Client 向 Eureka Server 注册的过程：
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/framework/spring/eureka-source-startup.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/eureka-source-startup.md
 ---
 # Eureka 源码 - 启动过程
 
@@ -27379,7 +27423,7 @@ eureka-server-governator Plugin with id 'jetty' not found.
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/framework/spring/spring-dev-setup.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/spring-dev-setup.md
 ---
 # Spring 开发准备
 
@@ -27862,7 +27906,7 @@ Spring 提供的简化方式套路：
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/framework/spring/spring-ioc-deep-dive.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/spring-ioc-deep-dive.md
 ---
 # 深入理解 IoC
 
@@ -28032,7 +28076,7 @@ public class YoungMan {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/framework/spring/springboot-auth.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/springboot-auth.md
 ---
 # 登录认证
 
@@ -28841,7 +28885,7 @@ public class GlobalExceptionHandler {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/framework/spring/springboot-web-intro.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/springboot-web-intro.md
 ---
 # Web 入门
 
@@ -29560,7 +29604,8 @@ IOC 容器中创建、管理的对象，称之为：`bean` 对象
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/java/base/common-api.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/base/common-api.md
 ---
 # 常用API
 
@@ -30027,7 +30072,8 @@ lmin = Long.MIN_VALUE;
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/java/base/fundamentals.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/base/fundamentals.md
 ---
 # Java 基础知识
 
@@ -32223,7 +32269,8 @@ public class Main {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/java/base/hashtable.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/base/hashtable.md
 ---
 # 哈希表
 
@@ -32272,7 +32319,7 @@ url: 'https://blog.bytelighting.cn/computer/backend/java/base/hashtable.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/java/base/lambda.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/computer/backend/java/base/lambda.md'
 ---
 # Java 之 Lambda 表达式
 
@@ -32400,7 +32447,7 @@ new Thread(() -> {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/01-concurrency-pros-cons.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/01-concurrency-pros-cons.md
 ---
 # 并发的优缺点
 
@@ -32552,7 +32599,7 @@ Found 1 deadlock.
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/02-thread-states.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/02-thread-states.md
 ---
 # 线程状态及其属性
 
@@ -32962,7 +33009,7 @@ i am alive
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/03-jmm-happens-before.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/03-jmm-happens-before.md
 ---
 # Java 内存模型及 happens-before
 
@@ -33164,7 +33211,7 @@ JMM的设计图为：
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/04-synchronized.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/04-synchronized.md
 ---
 # 彻底理解 synchronized
 
@@ -33444,7 +33491,8 @@ public class SynchronizedDemo implements Runnable {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/java/concurrency/05-volatile.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/05-volatile.md
 ---
 # 彻底理解 volatile
 
@@ -33604,7 +33652,7 @@ public class VolatileDemo {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/06-final-keyword.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/06-final-keyword.md
 ---
 # 你真的了解 final 吗
 
@@ -33963,7 +34011,7 @@ public class FinalReferenceEscapeDemo {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/07-three-properties.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/07-three-properties.md
 ---
 # 三大性质总结：原子性、可见性、有序性
 
@@ -34141,7 +34189,7 @@ instance = new Singleton();
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/08-lock-and-aqs-intro.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/08-lock-and-aqs-intro.md
 ---
 # 初识 Lock 与 AQS
 
@@ -34421,7 +34469,7 @@ MutexDemo 新建了 $10$ 个线程，分别睡眠 $3s$。从执行情况也可�
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/09-aqs-deep-dive.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/09-aqs-deep-dive.md
 ---
 # 深入理解 AQS
 
@@ -35020,7 +35068,7 @@ private void doReleaseShared() {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/10-reentrant-lock.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/10-reentrant-lock.md
 ---
 # 彻底理解 ReentrantLock
 
@@ -35162,7 +35210,7 @@ protected final boolean tryAcquire(int acquires) {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/11-reentrant-read-write-lock.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/11-reentrant-read-write-lock.md
 ---
 # 深入理解读写锁 ReentrantReadWriteLock
 
@@ -35440,7 +35488,7 @@ void processCachedData() {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/12-condition-await-signal.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/12-condition-await-signal.md
 ---
 # 详解 Condition 的 await 和 signal 等待通知机制
 
@@ -35870,7 +35918,7 @@ Thread-0接收到通知，条件满足
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/13-lock-support.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/13-lock-support.md
 ---
 # LockSupport 工具
 
@@ -35967,7 +36015,7 @@ thread 线程调用 `LockSupport.park()` 致使 thread 阻塞，当 main 线程�
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/14-concurrent-hashmap.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/14-concurrent-hashmap.md
 ---
 # 并发容器之 ConcurrentHashMap
 
@@ -36848,7 +36896,7 @@ JDK6,7 中的 ConcurrentHashMap 主要使用 Segment 来实现减小锁粒度，
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/15-concurrent-linked-queue.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/15-concurrent-linked-queue.md
 ---
 # 并发容器之 ConcurrentLinkedQueue
 
@@ -37194,7 +37242,7 @@ Thread-0 poll 的值为：null queue当前是否为空队列：false
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/16-copy-on-write-arraylist.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/16-copy-on-write-arraylist.md
 ---
 # 并发容器之 CopyOnWriteArrayList
 
@@ -37338,7 +37386,7 @@ CopyOnWrite 容器有很多优点，但是同时也存在两个问题，即内�
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/17-threadlocal.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/17-threadlocal.md
 ---
 # 并发容器之 ThreadLocal
 
@@ -37840,7 +37888,7 @@ public class ThreadLocalDemo {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/18-threadlocal-memory-leak.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/18-threadlocal-memory-leak.md
 ---
 # 从源码深入详解 ThreadLocal 内存泄漏问题
 
@@ -38317,7 +38365,7 @@ private void exit() {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/19-blocking-queue.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/19-blocking-queue.md
 ---
 # 并发容器之 BlockingQueue
 
@@ -38456,7 +38504,7 @@ DelayQueue 是一个存放实现 Delayed 接口的数据的无界阻塞队列，
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/20-array-linked-blocking-queue.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/20-array-linked-blocking-queue.md
 ---
 # 并发容器之 ArrayBlockingQueue 和 LinkedBlockingQueue 实现原理详解
 
@@ -38782,7 +38830,7 @@ public E take() throws InterruptedException {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/21-thread-pool-executor.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/21-thread-pool-executor.md
 ---
 # 线程池 ThreadPoolExecutor 实现原理
 
@@ -38979,7 +39027,7 @@ CPU 密集型任务配置尽可能少的线程数量，IO 密集型任务则由�
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/22-scheduled-thread-pool.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/22-scheduled-thread-pool.md
 ---
 # 线程池之 ScheduledThreadPoolExecutor
 
@@ -39241,7 +39289,7 @@ ThreadPoolExecutor 中会将任务转换成 FutureTask 类，而在 ScheduledThr
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/23-future-task.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/23-future-task.md
 ---
 # FutureTask 基本操作总结
 
@@ -39309,7 +39357,7 @@ FutureTask 除了实现 Future 接口外，还实现了 Runnable 接口。因此
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/24-atomic-classes.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/24-atomic-classes.md
 ---
 # atomic 包中的原子操作类总结
 
@@ -39585,7 +39633,7 @@ public class AtomicDemo {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/25-countdown-latch-cyclic-barrier.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/25-countdown-latch-cyclic-barrier.md
 ---
 # Java并发工具类 - CountDownLatch，CyclicBarrier
 
@@ -39790,7 +39838,7 @@ CountDownLatch 与 CyclicBarrier 都是用于控制并发的工具类，都可�
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/26-semaphore-exchanger.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/26-semaphore-exchanger.md
 ---
 # Java并发工具类 - Semaphore，Exchanger
 
@@ -40010,7 +40058,7 @@ public class ExchangerDemo {
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/27-producer-consumer.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/27-producer-consumer.md
 ---
 # 一篇文章彻底弄懂生产者 - 消费者问题
 
@@ -40761,7 +40809,8 @@ public class ProductorConsumer {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/project/bloom-filter-usage.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/project/bloom-filter-usage.md
 ---
 # 布隆过滤器在项目中的使用
 
@@ -40804,7 +40853,8 @@ $$
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/project/mianshiba-backend.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/project/mianshiba-backend.md
 ---
 # 第二期 - 后端开发
 
@@ -41506,7 +41556,8 @@ public BaseResponse<Boolean> removeQuestionBankQuestion(@RequestBody QuestionBan
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/project/mianshiba-frontend.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/project/mianshiba-frontend.md
 ---
 # 第三期 - 前端模版开发
 
@@ -42146,7 +42197,8 @@ menuDataRender={() => {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/project/mianshiba-intro.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/project/mianshiba-intro.md
 ---
 # 第一期 - 项目介绍
 
@@ -42248,7 +42300,8 @@ url: 'https://blog.bytelighting.cn/computer/backend/project/mianshiba-intro.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/project/ruoyi-rbac.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/project/ruoyi-rbac.md
 ---
 # RBAC 权限控制
 
@@ -42787,7 +42840,8 @@ and u.dept_id in (
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/project/ruoyi-scheduled-task.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/project/ruoyi-scheduled-task.md
 ---
 # 定时任务
 
@@ -43007,7 +43061,8 @@ public AjaxResult changeStatus(@RequestBody SysJob job) throws SchedulerExceptio
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/project/user-center-1.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/project/user-center-1.md
 ---
 # 第一期 - 上
 
@@ -43120,7 +43175,8 @@ yarn add @umijs/preset-ui -D
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/project/user-center-2.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/project/user-center-2.md
 ---
 # 第二期 - 中
 
@@ -43418,7 +43474,8 @@ void testUserRegister() {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/project/user-center-3.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/project/user-center-3.md
 ---
 # 第三期 - 下
 
@@ -43838,7 +43895,8 @@ public interface UserConstant {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/project/user-center-4.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/project/user-center-4.md
 ---
 # 第四期 - 终
 
@@ -44449,7 +44507,8 @@ export default () => {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/project/user-center-5.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/project/user-center-5.md
 ---
 # 第五期 - 末
 
@@ -44548,7 +44607,7 @@ Spring AOP：在调用方法前后进行额外的处理
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/technology/index.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/computer/technology/index.md'
 ---
 # 计算机
 计算机基础知识体系，涵盖操作系统原理与大数据技术栈。打牢底层认知，有助于理解上层系统的设计动机，是进阶工程师的必备功底。
@@ -44561,7 +44620,8 @@ url: 'https://blog.bytelighting.cn/computer/technology/index.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/computer/technology/big-data/intro-to-big-data.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/technology/big-data/intro-to-big-data.md
 ---
 # 初识大数据
 
@@ -44667,7 +44727,7 @@ Lake House 架构最重要的一点，是实现 "湖里" 和 "仓里" 的数据/
 
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/technology/operating-system/shell-syntax.md
+  https://blog.bytelighting.cn/ByteLighting/computer/technology/operating-system/shell-syntax.md
 ---
 # Shell 语法
 
@@ -44986,7 +45046,7 @@ echo ${#array[*]}  # 第二种写法
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/intro.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/intro.md'
 ---
 # 
 ## 履历与经历 Experience
@@ -45002,7 +45062,7 @@ url: 'https://blog.bytelighting.cn/intro.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/index.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/index.md'
 ---
 # 程序人生
 技术之外的记录与思考。包括读书笔记与书单、高效工具推荐，以及日常随笔与感悟。工程师不只写代码，也读书、思考、生活。
@@ -45017,7 +45077,7 @@ url: 'https://blog.bytelighting.cn/program/index.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/books/ebooks.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/books/ebooks.md'
 ---
 # 电子书
 
@@ -45115,7 +45175,7 @@ background: rgba(46, 144, 208, 0.3)
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2024/2024.10.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2024/2024.10.md'
 ---
 # 2024.10 期
 
@@ -45190,7 +45250,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2024/2024.10.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2024/2024.11.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2024/2024.11.md'
 ---
 # 2024.11 期
 
@@ -45319,7 +45379,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2024/2024.11.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2024/2024.12.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2024/2024.12.md'
 ---
 # 2024.12 期
 
@@ -45474,7 +45534,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2024/2024.12.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2024/2024.8.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2024/2024.8.md'
 ---
 # 2024.8 期
 
@@ -45517,7 +45577,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2024/2024.8.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2024/2024.9.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2024/2024.9.md'
 ---
 # 2024.9 期
 
@@ -45562,7 +45622,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2024/2024.9.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2025/2025.1.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.1.md'
 ---
 # 2025.1 期
 
@@ -45723,7 +45783,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2025/2025.1.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2025/2025.10.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.10.md'
 ---
 # 2025.10 期
 
@@ -45878,7 +45938,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2025/2025.10.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2025/2025.11.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.11.md'
 ---
 # 2025.11 期
 
@@ -46007,7 +46067,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2025/2025.11.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2025/2025.12.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.12.md'
 ---
 # 2025.12 期
 
@@ -46152,7 +46212,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2025/2025.12.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2025/2025.2.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.2.md'
 ---
 # 2025.2 期
 
@@ -46243,7 +46303,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2025/2025.2.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2025/2025.3.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.3.md'
 ---
 # 2025.3 期
 
@@ -46386,7 +46446,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2025/2025.3.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2025/2025.4.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.4.md'
 ---
 # 2025.4 期
 
@@ -46543,7 +46603,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2025/2025.4.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2025/2025.5.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.5.md'
 ---
 # 2025.5 期
 
@@ -46624,7 +46684,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2025/2025.5.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2025/2025.6.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.6.md'
 ---
 # 2025.6 期
 
@@ -46723,7 +46783,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2025/2025.6.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2025/2025.7.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.7.md'
 ---
 # 2025.7 期
 
@@ -46880,7 +46940,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2025/2025.7.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2025/2025.8.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.8.md'
 ---
 # 2025.8 期
 
@@ -47063,7 +47123,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2025/2025.8.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2025/2025.9.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.9.md'
 ---
 # 2025.9 期
 
@@ -47236,7 +47296,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2025/2025.9.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2026/2026.1.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.1.md'
 ---
 # 2026.1 期
 
@@ -47389,7 +47449,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2026/2026.1.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2026/2026.10.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.10.md'
 ---
 # 2026.10 期
 
@@ -47518,7 +47578,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2026/2026.10.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2026/2026.11.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.11.md'
 ---
 # 2026.11 期
 
@@ -47691,7 +47751,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2026/2026.11.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2026/2026.12.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.12.md'
 ---
 # 2026.12 期
 
@@ -47724,7 +47784,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2026/2026.12.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2026/2026.2.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.2.md'
 ---
 # 2026.2 期
 
@@ -47822,7 +47882,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2026/2026.2.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2026/2026.3.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.3.md'
 ---
 # 2026.3 期
 
@@ -47965,7 +48025,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2026/2026.3.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2026/2026.4.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.4.md'
 ---
 # 2026.4 期
 
@@ -48100,7 +48160,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2026/2026.4.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2026/2026.5.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.5.md'
 ---
 # 2026.5 期
 
@@ -48227,7 +48287,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2026/2026.5.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2026/2026.6.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.6.md'
 ---
 # 2026.6 期
 
@@ -48354,7 +48414,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2026/2026.6.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2026/2026.7.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.7.md'
 ---
 # 2026.7 期
 
@@ -48499,7 +48559,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2026/2026.7.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2026/2026.8.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.8.md'
 ---
 # 2026.8 期
 
@@ -48622,7 +48682,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2026/2026.8.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/reading/2026/2026.9.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.9.md'
 ---
 # 2026.9 期
 
@@ -48783,7 +48843,7 @@ url: 'https://blog.bytelighting.cn/program/reading/2026/2026.9.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/sundry/career-to-wealth.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/sundry/career-to-wealth.md'
 ---
 # 职场人如何积累财富
 
@@ -48979,7 +49039,7 @@ Cal Newport 在《So Good They Can't Ignore You》中，把这种稀缺而有价
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/sundry/fastapi-intro.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/sundry/fastapi-intro.md'
 ---
 # FastAPI -- 构建高性能 API 的 Web 框架
 
@@ -48998,7 +49058,7 @@ url: 'https://blog.bytelighting.cn/program/sundry/fastapi-intro.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/sundry/java-local-cache.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/sundry/java-local-cache.md'
 ---
 # Java 实现本地缓存的几种方式
 
@@ -49358,7 +49418,7 @@ public class EncacheTest {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/sundry/linux-log-analysis.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/sundry/linux-log-analysis.md'
 ---
 # 如何使用 Linux 下的日志分析工具
 
@@ -49549,7 +49609,8 @@ awk '$NF > 1.000 {print $7, $NF}' access.log
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/sundry/requestparam-vs-pathvariable.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/program/sundry/requestparam-vs-pathvariable.md
 ---
 # @RequestParam 和 @PathVariable 的区别
 
@@ -49595,7 +49656,8 @@ url: 'https://blog.bytelighting.cn/program/sundry/requestparam-vs-pathvariable.m
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/sundry/stringutils-isempty-isblank.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/program/sundry/stringutils-isempty-isblank.md
 ---
 # StringUtils 中的 isEmpty 与 isBlank
 
@@ -49798,7 +49860,7 @@ public static boolean isNoneBlank(final CharSequence... css) {
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/sundry/vuepress-plugins.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/sundry/vuepress-plugins.md'
 ---
 # 相关插件
 
@@ -49818,7 +49880,7 @@ url: 'https://blog.bytelighting.cn/program/sundry/vuepress-plugins.md'
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/tools/ai-toolset.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/tools/ai-toolset.md'
 ---
 # AI 工具集
 
@@ -49914,7 +49976,8 @@ Deepwiki MCP 服务器是一个非官方的深度维基 MCP 服务器，它通�
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/tools/claude-code-context-management.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/program/tools/claude-code-context-management.md
 ---
 # Claude Code 上下文管理实战笔记：9 条高效使用策略
 
@@ -49967,7 +50030,8 @@ CLAUDE.md 是 Claude 每次启动时都会读取的规则文件。把你反复�
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/tools/self-hosted-cloud-storage.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/program/tools/self-hosted-cloud-storage.md
 ---
 # 自建网盘兼图床
 
@@ -50266,7 +50330,7 @@ Cloudreve 要使用 WebDAV，要先在后台管理面板为对应用户组开启
 ---
 
 ---
-url: 'https://blog.bytelighting.cn/program/tools/vpn-proxy-setup.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/tools/vpn-proxy-setup.md'
 ---
 # 科学上网与本地代理
 

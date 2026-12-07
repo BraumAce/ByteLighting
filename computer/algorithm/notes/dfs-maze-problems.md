@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/notes/dfs-maze-problems.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/dfs-maze-problems.md
 ---
 # DFS之迷宫问题
 

@@ -1,5 +1,5 @@
 ---
-url: 'https://blog.bytelighting.cn/program/tools/vpn-proxy-setup.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/tools/vpn-proxy-setup.md'
 ---
 # 科学上网与本地代理
 

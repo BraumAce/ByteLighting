@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/ai/agent/prompt-engineering/prompt-best-practices.md
+  https://blog.bytelighting.cn/ByteLighting/ai/agent/prompt-engineering/prompt-best-practices.md
 ---
 # Prompt 最佳实践
 

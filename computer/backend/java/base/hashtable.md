@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/java/base/hashtable.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/base/hashtable.md
 ---
 # 哈希表
 

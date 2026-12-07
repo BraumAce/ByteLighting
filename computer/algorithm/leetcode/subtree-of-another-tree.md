@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/subtree-of-another-tree.md
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/subtree-of-another-tree.md
 ---
 # 另一棵树的子树
 

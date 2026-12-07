@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/ruankao/system-architect-design/software-architecture-styles.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/system-architect-design/software-architecture-styles.md
 ---
 # 软件架构风格
 

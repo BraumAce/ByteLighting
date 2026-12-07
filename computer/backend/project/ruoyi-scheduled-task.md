@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/project/ruoyi-scheduled-task.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/project/ruoyi-scheduled-task.md
 ---
 # 定时任务
 

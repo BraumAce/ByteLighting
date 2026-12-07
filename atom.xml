@@ -1,21 +1,21 @@
-<?xml version="1.0" encoding="utf-8"?><?xml-stylesheet type="text/xsl" href="https://blog.bytelighting.cn/atom.xsl"?>
+<?xml version="1.0" encoding="utf-8"?><?xml-stylesheet type="text/xsl" href="https://blog.bytelighting.cn/ByteLighting/atom.xsl"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh-CN">
-  <id>https://blog.bytelighting.cn/</id>
+  <id>https://blog.bytelighting.cn/ByteLighting/</id>
   <title>ByteLighting</title>
   <subtitle>ByteLighting - 个人技术博客</subtitle>
-  <icon>https://blog.bytelighting.cn/favicon.ico</icon>
-  <logo>https://blog.bytelighting.cn/logo.png</logo>
-  <updated>2026-12-07T12:23:03.026Z</updated>
+  <icon>https://blog.bytelighting.cn/ByteLighting/favicon.ico</icon>
+  <logo>https://blog.bytelighting.cn/ByteLighting/logo.png</logo>
+  <updated>2026-12-07T14:25:48.568Z</updated>
   <generator>@vuepress/plugin-feed</generator>
-  <link rel="self" href="https://blog.bytelighting.cn/atom.xml"/>
-  <link rel="alternate" href="https://blog.bytelighting.cn/"/>
+  <link rel="self" href="https://blog.bytelighting.cn/ByteLighting/atom.xml"/>
+  <link rel="alternate" href="https://blog.bytelighting.cn/ByteLighting/"/>
   <category term="Agent Harness"/>
   <category term="系统设计"/>
   <category term="文章"/>
   <category term="杂项"/>
   <category term="MCP"/>
-  <category term="RAG"/>
   <category term="架构设计"/>
+  <category term="RAG"/>
   <category term="Agentic"/>
   <category term="Skills"/>
   <category term="AI"/>
@@ -44,8 +44,8 @@
   <category term="数学"/>
   <entry>
     <title type="text">Agent 死循环的成因与四层防护</title>
-    <id>https://blog.bytelighting.cn/ai/agent/harness-engineering/agent-infinite-loop-guardrails.html</id>
-    <link href="https://blog.bytelighting.cn/ai/agent/harness-engineering/agent-infinite-loop-guardrails.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/ai/agent/harness-engineering/agent-infinite-loop-guardrails.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/ai/agent/harness-engineering/agent-infinite-loop-guardrails.html"/>
     <updated>2026-12-07T12:21:33.000Z</updated>
     <summary type="html"><![CDATA[<p>一个 agent 卡进死循环时，症状很单调：模型带着同样的参数反复调用同一个失败的工具，直到跑满迭代上限或者账单告警。根因不在模型，而在循环本身——没有任何一层代码在数「这是第几次尝试」，而每一轮重试又会把整段对话重新发一遍，成本随轮数滚雪球。</p>
 <p>OpenRouter 在 <a href="https://openrouter.ai/blog/tutorials/ai-agent-infinite-loop/" target="_blank" rel="noopener noreferrer">How to Stop an AI Agent Stuck in an Infinite Loop</a> 里用六个模型实测了一套防护，本文在其基础上补齐背后的原理。四道防线从进程内到进程外依次是 doom-loop 检测、<code>loopKey</code> 归一化、<code>stopWhen</code> 步数与成本上限、API Key 额度上限；前三道跑在你的 agent 进程里，第四道由服务端强制执行。</p>
@@ -55,7 +55,7 @@
 <!-- more -->
 <h2>1. Agent 循环与它唯一的出口</h2>
 <p>模型自己并不执行任何代码，它能做的只是输出一段结构化的工具调用请求（工具名 + JSON 参数）；真正执行工具的是你的进程，执行结果以 tool 消息的身份追加回对话，然后整段对话重新发给模型。<code>system</code> / <code>user</code> / <code>assistant</code> / <code>tool</code> 四类消息共同构成上下文，每条工具结果都要用 <code>tool_call_id</code> 与发起它的请求配对，模型才能把结果对上号。</p>
-<p>整个回路只有两个分支：信息够了就输出答案，不够就调工具，把结果写回上下文再问一遍。所谓 Agent，就是把「要不要继续」的决策权从工程师手上交给了 LLM——这一点在正常任务里是优点，模型能自己判断信息是否充分；在工具持续失败时，它就成了隐患：只要任务还没完成，「再试一次」在模型眼里永远是最合理的下一步。想看这个循环的裸写版本，可以先读 <a href="/ai/agent/agentic-engineering/mini-agent-from-scratch.html" target="_blank">从零撸 Mini Agent 框架</a>。</p>
+<p>整个回路只有两个分支：信息够了就输出答案，不够就调工具，把结果写回上下文再问一遍。所谓 Agent，就是把「要不要继续」的决策权从工程师手上交给了 LLM——这一点在正常任务里是优点，模型能自己判断信息是否充分；在工具持续失败时，它就成了隐患：只要任务还没完成，「再试一次」在模型眼里永远是最合理的下一步。想看这个循环的裸写版本，可以先读 <a href="/ByteLighting/ai/agent/agentic-engineering/mini-agent-from-scratch.html" target="_blank">从零撸 Mini Agent 框架</a>。</p>
 <h2>2. 死循环为什么必然发生</h2>
 <p>工具失败时，循环里发生的事只有三件：错误信息回到上下文，<code>system</code> 指令仍然要求完成任务，模型下一轮看到的是一模一样的局面。错误本身不构成停止信号，它只是新的输入；原文的说法是：a tool that keeps failing gives the model no reason to stop。</p>
 <p>循环框架也不会替你计数。第 1 次和第 41 次调用同一个工具，在框架眼里没有区别，除非你显式写下统计尝试次数的代码。所以死循环的成因只有一条：决策权在模型手里，而循环没有给它「该停了」的信号。</p>
@@ -130,8 +130,8 @@
   </entry>
   <entry>
     <title type="text">从连接池自死锁到行锁互斥：两次全站 503 背后的并发设计复盘</title>
-    <id>https://blog.bytelighting.cn/architecture/system-design/pattern/lease-lock-and-pool-deadlock.html</id>
-    <link href="https://blog.bytelighting.cn/architecture/system-design/pattern/lease-lock-and-pool-deadlock.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/architecture/system-design/pattern/lease-lock-and-pool-deadlock.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/architecture/system-design/pattern/lease-lock-and-pool-deadlock.html"/>
     <updated>2026-12-07T07:17:42.000Z</updated>
     <summary type="html"><![CDATA[<p>一套基于 Spring Boot 与 PostgreSQL 的多节点后端服务，曾接连经历两次症状几乎一致的线上故障：全站接口突然持续返回 <code>503</code>，WebSocket 长连接批量断开，且流量回落后系统无法自愈，只能靠重启进程恢复。</p>
 <p>第一次故障出在连接池自死锁；拆分出独立的控制面连接池后，第二次却又被一条慢事务从数据库行锁层面卡死。两次连环故障，把连接池隔离、行锁粒度和并发状态边界这几道坎都踩了一遍。</p>
@@ -162,8 +162,8 @@
   </entry>
   <entry>
     <title type="text">2026.12 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2026/2026.12.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2026/2026.12.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.12.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.12.html"/>
     <updated>2026-12-03T14:42:42.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -214,8 +214,8 @@
   </entry>
   <entry>
     <title type="text">职场人如何积累财富</title>
-    <id>https://blog.bytelighting.cn/program/sundry/career-to-wealth.html</id>
-    <link href="https://blog.bytelighting.cn/program/sundry/career-to-wealth.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/sundry/career-to-wealth.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/sundry/career-to-wealth.html"/>
     <updated>2026-11-06T09:30:50.000Z</updated>
     <summary type="html"><![CDATA[
 <p>转载自 Asher's Blog，原文为英文，本文为完整中文翻译，围绕职场人如何把职业收入逐步转化为资产展开。</p>
@@ -333,8 +333,8 @@
   </entry>
   <entry>
     <title type="text">2026.11 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2026/2026.11.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2026/2026.11.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.11.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.11.html"/>
     <updated>2026-12-01T14:48:48.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -591,8 +591,8 @@
   </entry>
   <entry>
     <title type="text">2026.10 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2026/2026.10.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2026/2026.10.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.10.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.10.html"/>
     <updated>2026-11-06T13:51:44.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -783,8 +783,8 @@
   </entry>
   <entry>
     <title type="text">2026.9 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2026/2026.9.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2026/2026.9.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.9.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.9.html"/>
     <updated>2026-10-01T15:11:10.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -1027,8 +1027,8 @@
   </entry>
   <entry>
     <title type="text">2026.8 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2026/2026.8.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2026/2026.8.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.8.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.8.html"/>
     <updated>2026-08-31T15:44:27.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -1202,8 +1202,8 @@
   </entry>
   <entry>
     <title type="text">MCP 规范入门</title>
-    <id>https://blog.bytelighting.cn/ai/agentic/mcp/mcp-protocol-guide.html</id>
-    <link href="https://blog.bytelighting.cn/ai/agentic/mcp/mcp-protocol-guide.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/ai/agentic/mcp/mcp-protocol-guide.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/ai/agentic/mcp/mcp-protocol-guide.html"/>
     <updated>2026-07-10T14:57:02.000Z</updated>
     <summary type="html"><![CDATA[<p>MCP（Model Context Protocol，模型上下文协议）是一个把 AI 应用连接到外部系统的开放协议。它解决的不是“模型怎么推理”，而是“AI Host 如何以统一方式发现上下文、读取数据、调用工具、触发工作流，并把这些能力放在可协商、可隔离、可审计的协议边界内”。</p>
 <p>本文围绕 MCP <code>2025-11-25</code> 规范整理五个主干问题：架构，基础协议与生命周期，Tools，Resources 与 Prompts，Authorization、Elicitation 与 Schema。</p>
@@ -1396,8 +1396,8 @@
   </entry>
   <entry>
     <title type="text">2026.7 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2026/2026.7.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2026/2026.7.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.7.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.7.html"/>
     <updated>2026-07-31T16:01:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -1601,50 +1601,9 @@
     <published>2026-07-01T14:38:49.000Z</published>
   </entry>
   <entry>
-    <title type="text">知识库分层编排：从 RAG 到 Agent-native Knowledge Context Layer</title>
-    <id>https://blog.bytelighting.cn/ai/agentic/rag/knowledge-base-layered-orchestration.html</id>
-    <link href="https://blog.bytelighting.cn/ai/agentic/rag/knowledge-base-layered-orchestration.html"/>
-    <updated>2026-06-26T14:22:33.000Z</updated>
-    <summary type="html"><![CDATA[
-]]></summary>
-    <content type="html"><![CDATA[
-<!-- more -->
-<blockquote>
-<p>原文作者：板牙 | 来源：<a href="https://mp.weixin.qq.com/s/_IlrlfGpPa42VhTaKNAj6A" target="_blank" rel="noopener noreferrer">阿里云开发者社区</a></p>
-</blockquote>
-<h2>RAG 的三个结构性缺陷</h2>
-<p>做 AI Agent 落地的同学，大概率都经历过这个心路历程：一开始觉得 RAG 就是万能药——文档切 chunk、做 embedding、向量检索 Top-K、喂给 LLM 生成答案，搞定。</p>
-<p>但工程知识库做到深处，你会发现 RAG 有三个结构性缺陷，是任何 prompt 技巧都救不回来的：</p>
-<h3>缺陷一：每次从零推导</h3>
-<p>正如 Karpathy 在 LLM Wiki 设计文档中一针见血指出的——&quot;the LLM is rediscovering knowledge from scratch on every question. There's no accumulation.&quot; 问一个需要综合 5 篇文档的问题，LLM 每次都得重新找到并拼接那 5 个片段，没有任何中间成果被保留。这就像每次做菜都从买菜开始，永远没有&quot;备菜&quot;这个环节。</p>
-<h3>缺陷二：无法连点成线</h3>
-<p>Microsoft GraphRAG 的研究明确指出了 baseline RAG 的两个失败模式：当答案需要通过共享属性连接分散信息时，平坦的向量检索无能为力；当需要对大规模语料做全局性的语义理解时，RAG 同样力不从心。</p>
-<h3>缺陷三：粒度混乱</h3>
-<p>一个 chunk 可能是&quot;系统设计原则&quot;，也可能是&quot;某个函数的第 42-143 行实现&quot;。向量空间不区分抽象层次——&quot;设计原则&quot;和&quot;代码实现&quot;在语义上可能很近，但它们服务于完全不同的认知需求。</p>
-<blockquote>
-<p>&quot;用向量检索做知识库，就像用搜索引擎替代知识体系——你能找到所有碎片，但拼不出全貌。&quot;</p>
-</blockquote>
-<h2>四大知识库范式演进</h2>
-<h3>范式一：Naive RAG — 平铺向量检索</h3>
-<p>文档 → chunk → embedding → 向量数据库 → 相似度检索。最基础也最广泛使用的模式，但默认配置下无积累、无关联、无层次、无角色区分。</p>
-<h3>范式二：LLM Wiki — 持续编译的知识工件</h3>
-<p>Andrej Karpathy 提出的模式，核心洞察：wiki 是一个持续积累的工件（persistent, compounding artifact）。LLM 不只是检索者，更是知识的维护者。三层架构：Raw Sources（人类策展）→ Wiki（LLM 完全拥有）→ Schema（人类 + LLM 共同演进）。</p>
-<h3>范式三：Graphify — 代码即图谱</h3>
-<p>把代码库、文档、配置文件等异构资源统一映射为一张可查询的知识图谱。双管道提取：AST 管道（离线，tree-sitter 解析）+ 语义管道（LLM 语义提取）。</p>
-<h3>范式四：GraphRAG — 图谱增强的检索</h3>
-<p>Microsoft GraphRAG 是对 Naive RAG 的结构化升级：先构建知识图谱 → Leiden 算法社区聚类 → 分层社区摘要 → 查询时结合图结构和摘要回答。</p>
-<h2>金字塔知识库（Pyramid KB）</h2>
-<h3>五层分层设计</h3>
-<p>| 层 | 职责 | 稳定性 | 类比 |<br>
-|</p>
-]]></content>
-    <category term="RAG"/>
-    <published>2026-06-26T14:22:33.000Z</published>
-  </entry>
-  <entry>
     <title type="text">设计模式已死？—— AI 时代设计模式的永恒价值</title>
-    <id>https://blog.bytelighting.cn/architecture/system-design/pattern/design-patterns-ai-era.html</id>
-    <link href="https://blog.bytelighting.cn/architecture/system-design/pattern/design-patterns-ai-era.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/architecture/system-design/pattern/design-patterns-ai-era.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/architecture/system-design/pattern/design-patterns-ai-era.html"/>
     <updated>2026-06-26T14:22:33.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -1690,9 +1649,50 @@
     <published>2026-06-26T14:22:33.000Z</published>
   </entry>
   <entry>
+    <title type="text">知识库分层编排：从 RAG 到 Agent-native Knowledge Context Layer</title>
+    <id>https://blog.bytelighting.cn/ByteLighting/ai/agentic/rag/knowledge-base-layered-orchestration.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/ai/agentic/rag/knowledge-base-layered-orchestration.html"/>
+    <updated>2026-06-26T14:22:33.000Z</updated>
+    <summary type="html"><![CDATA[
+]]></summary>
+    <content type="html"><![CDATA[
+<!-- more -->
+<blockquote>
+<p>原文作者：板牙 | 来源：<a href="https://mp.weixin.qq.com/s/_IlrlfGpPa42VhTaKNAj6A" target="_blank" rel="noopener noreferrer">阿里云开发者社区</a></p>
+</blockquote>
+<h2>RAG 的三个结构性缺陷</h2>
+<p>做 AI Agent 落地的同学，大概率都经历过这个心路历程：一开始觉得 RAG 就是万能药——文档切 chunk、做 embedding、向量检索 Top-K、喂给 LLM 生成答案，搞定。</p>
+<p>但工程知识库做到深处，你会发现 RAG 有三个结构性缺陷，是任何 prompt 技巧都救不回来的：</p>
+<h3>缺陷一：每次从零推导</h3>
+<p>正如 Karpathy 在 LLM Wiki 设计文档中一针见血指出的——&quot;the LLM is rediscovering knowledge from scratch on every question. There's no accumulation.&quot; 问一个需要综合 5 篇文档的问题，LLM 每次都得重新找到并拼接那 5 个片段，没有任何中间成果被保留。这就像每次做菜都从买菜开始，永远没有&quot;备菜&quot;这个环节。</p>
+<h3>缺陷二：无法连点成线</h3>
+<p>Microsoft GraphRAG 的研究明确指出了 baseline RAG 的两个失败模式：当答案需要通过共享属性连接分散信息时，平坦的向量检索无能为力；当需要对大规模语料做全局性的语义理解时，RAG 同样力不从心。</p>
+<h3>缺陷三：粒度混乱</h3>
+<p>一个 chunk 可能是&quot;系统设计原则&quot;，也可能是&quot;某个函数的第 42-143 行实现&quot;。向量空间不区分抽象层次——&quot;设计原则&quot;和&quot;代码实现&quot;在语义上可能很近，但它们服务于完全不同的认知需求。</p>
+<blockquote>
+<p>&quot;用向量检索做知识库，就像用搜索引擎替代知识体系——你能找到所有碎片，但拼不出全貌。&quot;</p>
+</blockquote>
+<h2>四大知识库范式演进</h2>
+<h3>范式一：Naive RAG — 平铺向量检索</h3>
+<p>文档 → chunk → embedding → 向量数据库 → 相似度检索。最基础也最广泛使用的模式，但默认配置下无积累、无关联、无层次、无角色区分。</p>
+<h3>范式二：LLM Wiki — 持续编译的知识工件</h3>
+<p>Andrej Karpathy 提出的模式，核心洞察：wiki 是一个持续积累的工件（persistent, compounding artifact）。LLM 不只是检索者，更是知识的维护者。三层架构：Raw Sources（人类策展）→ Wiki（LLM 完全拥有）→ Schema（人类 + LLM 共同演进）。</p>
+<h3>范式三：Graphify — 代码即图谱</h3>
+<p>把代码库、文档、配置文件等异构资源统一映射为一张可查询的知识图谱。双管道提取：AST 管道（离线，tree-sitter 解析）+ 语义管道（LLM 语义提取）。</p>
+<h3>范式四：GraphRAG — 图谱增强的检索</h3>
+<p>Microsoft GraphRAG 是对 Naive RAG 的结构化升级：先构建知识图谱 → Leiden 算法社区聚类 → 分层社区摘要 → 查询时结合图结构和摘要回答。</p>
+<h2>金字塔知识库（Pyramid KB）</h2>
+<h3>五层分层设计</h3>
+<p>| 层 | 职责 | 稳定性 | 类比 |<br>
+|</p>
+]]></content>
+    <category term="RAG"/>
+    <published>2026-06-26T14:22:33.000Z</published>
+  </entry>
+  <entry>
     <title type="text">2026.6 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2026/2026.6.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2026/2026.6.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.6.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.6.html"/>
     <updated>2026-07-01T14:38:15.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -1868,8 +1868,8 @@
   </entry>
   <entry>
     <title type="text">从零撸 Mini Agent 框架，彻底搞懂 LLM 底层</title>
-    <id>https://blog.bytelighting.cn/ai/agent/agentic-engineering/mini-agent-from-scratch.html</id>
-    <link href="https://blog.bytelighting.cn/ai/agent/agentic-engineering/mini-agent-from-scratch.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/ai/agent/agentic-engineering/mini-agent-from-scratch.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/ai/agent/agentic-engineering/mini-agent-from-scratch.html"/>
     <updated>2026-05-11T15:12:54.000Z</updated>
     <summary type="html"><![CDATA[<p>框架封装得越好，原理就藏得越深。本文用纯 Java + OkHttp + Jackson 从零写一个约 300 行的 Mini Agent，把 LLM 调用、Tool Calling、ReAct 循环、上下文管理几个核心机制裸写一遍。读完再回头看 Spring AI、LangChain4j 的源码或任何一篇 Agent 论文，会顺畅许多。</p>
 ]]></summary>
@@ -2088,8 +2088,8 @@
   </entry>
   <entry>
     <title type="text">OpenClaw、Hermes、Claude Code 对比</title>
-    <id>https://blog.bytelighting.cn/ai/agent/harness-engineering/openclaw-hermes-claude-code.html</id>
-    <link href="https://blog.bytelighting.cn/ai/agent/harness-engineering/openclaw-hermes-claude-code.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/ai/agent/harness-engineering/openclaw-hermes-claude-code.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/ai/agent/harness-engineering/openclaw-hermes-claude-code.html"/>
     <updated>2026-05-11T09:10:22.000Z</updated>
     <summary type="html"><![CDATA[<p>OpenClaw、Hermes、Claude Code 是 Harness Engineering 在不同问题域上沉淀出的三种范式：让 Agent 能干活、让 Agent 越用越强、让 Agent 干得稳。本文从架构、记忆、工具、上下文、安全五个维度横向拆解，看清这三条演进路径背后的设计取舍。</p>
 ]]></summary>
@@ -2116,8 +2116,8 @@
   </entry>
   <entry>
     <title type="text">RAG 向量漂移治理：从概念辨析到索引生命周期</title>
-    <id>https://blog.bytelighting.cn/ai/agentic/rag/vector-drift-governance.html</id>
-    <link href="https://blog.bytelighting.cn/ai/agentic/rag/vector-drift-governance.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/ai/agentic/rag/vector-drift-governance.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/ai/agentic/rag/vector-drift-governance.html"/>
     <updated>2026-05-10T17:28:13.000Z</updated>
     <summary type="html"><![CDATA[<p>一个上线半年的企业知识库 RAG，没人改过代码，向量库的容量曲线平稳上升，延迟、QPS、成功率三条监控曲线都健康。但客服开始抱怨：「问不到东西了」、「以前能查到的现在排在第三页」、「问 2024 年的政策结果给我推了 2022 年的版本」。</p>
 <p>检索质量在悄悄下降，没有任何告警告诉你。</p>
@@ -2145,8 +2145,8 @@
   </entry>
   <entry>
     <title type="text">2026.5 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2026/2026.5.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2026/2026.5.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.5.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.5.html"/>
     <updated>2026-06-02T13:34:01.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -2328,15 +2328,15 @@
   </entry>
   <entry>
     <title type="text">企业级 AI Skill 体系</title>
-    <id>https://blog.bytelighting.cn/ai/agentic/skills/enterprise-skill-system.html</id>
-    <link href="https://blog.bytelighting.cn/ai/agentic/skills/enterprise-skill-system.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/ai/agentic/skills/enterprise-skill-system.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/ai/agentic/skills/enterprise-skill-system.html"/>
     <updated>2026-05-08T14:21:01.000Z</updated>
     <summary type="html"><![CDATA[
-<p>如果说 <a href="/ai/agentic/skills/agent-skill-design-philosophy.html" target="_blank">Agent Skill 设计哲学</a> 回答的是&quot;做什么样的 Skill&quot;，那么本文要回答的就是另一个问题：<strong>当 Skill 要进入生产环境（尤其是金融、政务、医疗这类高合规领域）时，如何把它工程化地跑起来</strong>。</p>
+<p>如果说 <a href="/ByteLighting/ai/agentic/skills/agent-skill-design-philosophy.html" target="_blank">Agent Skill 设计哲学</a> 回答的是&quot;做什么样的 Skill&quot;，那么本文要回答的就是另一个问题：<strong>当 Skill 要进入生产环境（尤其是金融、政务、医疗这类高合规领域）时，如何把它工程化地跑起来</strong>。</p>
 <p>Skill 不是一段 Prompt，也不是一个 Tool 的语法糖。它是一个<strong>标准化、可执行、可复用、可审计、可插拔的领域能力单元</strong>，包含业务知识、执行流程、工具调用规则、异常处理、输出格式、合规约束和评估标准。</p>
 ]]></summary>
     <content type="html"><![CDATA[
-<p>如果说 <a href="/ai/agentic/skills/agent-skill-design-philosophy.html" target="_blank">Agent Skill 设计哲学</a> 回答的是&quot;做什么样的 Skill&quot;，那么本文要回答的就是另一个问题：<strong>当 Skill 要进入生产环境（尤其是金融、政务、医疗这类高合规领域）时，如何把它工程化地跑起来</strong>。</p>
+<p>如果说 <a href="/ByteLighting/ai/agentic/skills/agent-skill-design-philosophy.html" target="_blank">Agent Skill 设计哲学</a> 回答的是&quot;做什么样的 Skill&quot;，那么本文要回答的就是另一个问题：<strong>当 Skill 要进入生产环境（尤其是金融、政务、医疗这类高合规领域）时，如何把它工程化地跑起来</strong>。</p>
 <p>Skill 不是一段 Prompt，也不是一个 Tool 的语法糖。它是一个<strong>标准化、可执行、可复用、可审计、可插拔的领域能力单元</strong>，包含业务知识、执行流程、工具调用规则、异常处理、输出格式、合规约束和评估标准。</p>
 <!-- more -->
 <h2>1. 核心三角：LLM / Skill / Tool / Agent</h2>
@@ -2349,8 +2349,8 @@
   </entry>
   <entry>
     <title type="text">大模型应用与 Agent 开发资料</title>
-    <id>https://blog.bytelighting.cn/ai/agent/agentic-engineering/llm-agent-dev-resources.html</id>
-    <link href="https://blog.bytelighting.cn/ai/agent/agentic-engineering/llm-agent-dev-resources.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/ai/agent/agentic-engineering/llm-agent-dev-resources.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/ai/agent/agentic-engineering/llm-agent-dev-resources.html"/>
     <updated>2026-05-11T15:12:54.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -2419,140 +2419,140 @@
     <published>2026-04-12T00:00:00.000Z</published>
   </entry>
   <entry>
-    <title type="text">AI</title>
-    <id>https://blog.bytelighting.cn/ai/</id>
-    <link href="https://blog.bytelighting.cn/ai/"/>
+    <title type="text">架构设计</title>
+    <id>https://blog.bytelighting.cn/ByteLighting/architecture/</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/architecture/"/>
     <updated>2026-05-05T16:31:22.000Z</updated>
-    <summary type="html"><![CDATA[<p>聚焦大模型技术栈与 AI 应用工程实践，记录从提示词设计、RAG 系统构建到 Agent 落地的全链路知识。既有对 LLM 原理的理解，也有实际开发中踩坑与总结。</p>
+    <summary type="html"><![CDATA[<p>系统架构知识体系，包含常见分布式系统设计案例、软件架构风格与模式，以及软考系统架构师备考资料，覆盖从方案设计到落地实现的全过程。</p>
 <h2>知识体系</h2>
 <ul>
-<li><a href="/ai/llm/" target="_blank"><strong>大模型应用</strong></a> — 大模型 API 调用、Prompt 工程、RAG 检索增强、Agent 系统开发框架（LangChain / LlamaIndex 等）</li>
-</ul>
-]]></summary>
-    <content type="html"><![CDATA[<p>聚焦大模型技术栈与 AI 应用工程实践，记录从提示词设计、RAG 系统构建到 Agent 落地的全链路知识。既有对 LLM 原理的理解，也有实际开发中踩坑与总结。</p>
+<li><a href="/ByteLighting/architecture/ruankao/" target="_blank"><strong>软考架构师</strong></a> — 系统架构设计师备考：软件工程、系统分析与设计、系统架构设计</li>
+<li><a href="/ByteLighting/architecture/system-design/" target="_blank"><strong>系统设计</strong></a> — 评论系统、SOFA 架构模式、软件架构风格等案例与模式</li>
+</ul>]]></summary>
+    <content type="html"><![CDATA[<p>系统架构知识体系，包含常见分布式系统设计案例、软件架构风格与模式，以及软考系统架构师备考资料，覆盖从方案设计到落地实现的全过程。</p>
 <h2>知识体系</h2>
 <ul>
-<li><a href="/ai/llm/" target="_blank"><strong>大模型应用</strong></a> — 大模型 API 调用、Prompt 工程、RAG 检索增强、Agent 系统开发框架（LangChain / LlamaIndex 等）</li>
+<li><a href="/ByteLighting/architecture/ruankao/" target="_blank"><strong>软考架构师</strong></a> — 系统架构设计师备考：软件工程、系统分析与设计、系统架构设计</li>
+<li><a href="/ByteLighting/architecture/system-design/" target="_blank"><strong>系统设计</strong></a> — 评论系统、SOFA 架构模式、软件架构风格等案例与模式</li>
 </ul>
 ]]></content>
     <published>2026-04-12T09:52:25.000Z</published>
   </entry>
   <entry>
-    <title type="text">架构设计</title>
-    <id>https://blog.bytelighting.cn/architecture/</id>
-    <link href="https://blog.bytelighting.cn/architecture/"/>
+    <title type="text">AI</title>
+    <id>https://blog.bytelighting.cn/ByteLighting/ai/</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/ai/"/>
     <updated>2026-05-05T16:31:22.000Z</updated>
-    <summary type="html"><![CDATA[<p>系统架构知识体系，包含常见分布式系统设计案例、软件架构风格与模式，以及软考系统架构师备考资料，覆盖从方案设计到落地实现的全过程。</p>
+    <summary type="html"><![CDATA[<p>聚焦大模型技术栈与 AI 应用工程实践，记录从提示词设计、RAG 系统构建到 Agent 落地的全链路知识。既有对 LLM 原理的理解，也有实际开发中踩坑与总结。</p>
 <h2>知识体系</h2>
 <ul>
-<li><a href="/architecture/ruankao/" target="_blank"><strong>软考架构师</strong></a> — 系统架构设计师备考：软件工程、系统分析与设计、系统架构设计</li>
-<li><a href="/architecture/system-design/" target="_blank"><strong>系统设计</strong></a> — 评论系统、SOFA 架构模式、软件架构风格等案例与模式</li>
-</ul>]]></summary>
-    <content type="html"><![CDATA[<p>系统架构知识体系，包含常见分布式系统设计案例、软件架构风格与模式，以及软考系统架构师备考资料，覆盖从方案设计到落地实现的全过程。</p>
+<li><a href="/ByteLighting/ai/llm/" target="_blank"><strong>大模型应用</strong></a> — 大模型 API 调用、Prompt 工程、RAG 检索增强、Agent 系统开发框架（LangChain / LlamaIndex 等）</li>
+</ul>
+]]></summary>
+    <content type="html"><![CDATA[<p>聚焦大模型技术栈与 AI 应用工程实践，记录从提示词设计、RAG 系统构建到 Agent 落地的全链路知识。既有对 LLM 原理的理解，也有实际开发中踩坑与总结。</p>
 <h2>知识体系</h2>
 <ul>
-<li><a href="/architecture/ruankao/" target="_blank"><strong>软考架构师</strong></a> — 系统架构设计师备考：软件工程、系统分析与设计、系统架构设计</li>
-<li><a href="/architecture/system-design/" target="_blank"><strong>系统设计</strong></a> — 评论系统、SOFA 架构模式、软件架构风格等案例与模式</li>
+<li><a href="/ByteLighting/ai/llm/" target="_blank"><strong>大模型应用</strong></a> — 大模型 API 调用、Prompt 工程、RAG 检索增强、Agent 系统开发框架（LangChain / LlamaIndex 等）</li>
 </ul>
 ]]></content>
     <published>2026-04-12T09:52:25.000Z</published>
   </entry>
   <entry>
     <title type="text">程序人生</title>
-    <id>https://blog.bytelighting.cn/program/</id>
-    <link href="https://blog.bytelighting.cn/program/"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/"/>
     <updated>2026-05-05T16:31:22.000Z</updated>
     <summary type="html"><![CDATA[<p>技术之外的记录与思考。包括读书笔记与书单、高效工具推荐，以及日常随笔与感悟。工程师不只写代码，也读书、思考、生活。</p>
 <h2>知识体系</h2>
 <ul>
-<li><a href="/program/reading/" target="_blank"><strong>阅读</strong></a> — 每期阅读记录，摘录与点评</li>
-<li><a href="/program/books/" target="_blank"><strong>书籍</strong></a> — 读过的书单与资料链接</li>
-<li><a href="/program/tools/" target="_blank"><strong>工具</strong></a> — 开发效率工具、日常使用技巧、工作流分享</li>
-<li><a href="/program/sundry/" target="_blank"><strong>杂谈</strong></a> — 技术观察、职场感悟、日常思考</li>
+<li><a href="/ByteLighting/program/reading/" target="_blank"><strong>阅读</strong></a> — 每期阅读记录，摘录与点评</li>
+<li><a href="/ByteLighting/program/books/" target="_blank"><strong>书籍</strong></a> — 读过的书单与资料链接</li>
+<li><a href="/ByteLighting/program/tools/" target="_blank"><strong>工具</strong></a> — 开发效率工具、日常使用技巧、工作流分享</li>
+<li><a href="/ByteLighting/program/sundry/" target="_blank"><strong>杂谈</strong></a> — 技术观察、职场感悟、日常思考</li>
 </ul>]]></summary>
     <content type="html"><![CDATA[<p>技术之外的记录与思考。包括读书笔记与书单、高效工具推荐，以及日常随笔与感悟。工程师不只写代码，也读书、思考、生活。</p>
 <h2>知识体系</h2>
 <ul>
-<li><a href="/program/reading/" target="_blank"><strong>阅读</strong></a> — 每期阅读记录，摘录与点评</li>
-<li><a href="/program/books/" target="_blank"><strong>书籍</strong></a> — 读过的书单与资料链接</li>
-<li><a href="/program/tools/" target="_blank"><strong>工具</strong></a> — 开发效率工具、日常使用技巧、工作流分享</li>
-<li><a href="/program/sundry/" target="_blank"><strong>杂谈</strong></a> — 技术观察、职场感悟、日常思考</li>
+<li><a href="/ByteLighting/program/reading/" target="_blank"><strong>阅读</strong></a> — 每期阅读记录，摘录与点评</li>
+<li><a href="/ByteLighting/program/books/" target="_blank"><strong>书籍</strong></a> — 读过的书单与资料链接</li>
+<li><a href="/ByteLighting/program/tools/" target="_blank"><strong>工具</strong></a> — 开发效率工具、日常使用技巧、工作流分享</li>
+<li><a href="/ByteLighting/program/sundry/" target="_blank"><strong>杂谈</strong></a> — 技术观察、职场感悟、日常思考</li>
 </ul>
 ]]></content>
     <published>2026-04-12T09:52:25.000Z</published>
   </entry>
   <entry>
     <title type="text">算法</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/"/>
     <updated>2026-05-05T16:31:22.000Z</updated>
     <summary type="html"><![CDATA[<p>系统梳理数据结构与算法核心知识，覆盖常见面试题型分类、LeetCode 分类题解，以及可复用的算法模板。理解原理与应试实战并重，适合备战技术面试和日常查阅。</p>
 <h2>知识体系</h2>
 <ul>
-<li><a href="/computer/algorithm/for-offer/" target="_blank"><strong>面试算法</strong></a> — 高频面试题分类整理，含解题思路与复杂度分析</li>
-<li><a href="/computer/algorithm/leetcode/" target="_blank"><strong>LeetCode</strong></a> — 按题型分类的 LeetCode 题解</li>
-<li><a href="/computer/algorithm/notes/" target="_blank"><strong>算法笔记</strong></a> — 数据结构原理、算法设计方法论</li>
-<li><a href="/computer/algorithm/templates/" target="_blank"><strong>算法模板</strong></a> — 常用算法代码模板，方便竞赛与面试快速套用</li>
+<li><a href="/ByteLighting/computer/algorithm/for-offer/" target="_blank"><strong>面试算法</strong></a> — 高频面试题分类整理，含解题思路与复杂度分析</li>
+<li><a href="/ByteLighting/computer/algorithm/leetcode/" target="_blank"><strong>LeetCode</strong></a> — 按题型分类的 LeetCode 题解</li>
+<li><a href="/ByteLighting/computer/algorithm/notes/" target="_blank"><strong>算法笔记</strong></a> — 数据结构原理、算法设计方法论</li>
+<li><a href="/ByteLighting/computer/algorithm/templates/" target="_blank"><strong>算法模板</strong></a> — 常用算法代码模板，方便竞赛与面试快速套用</li>
 </ul>]]></summary>
     <content type="html"><![CDATA[<p>系统梳理数据结构与算法核心知识，覆盖常见面试题型分类、LeetCode 分类题解，以及可复用的算法模板。理解原理与应试实战并重，适合备战技术面试和日常查阅。</p>
 <h2>知识体系</h2>
 <ul>
-<li><a href="/computer/algorithm/for-offer/" target="_blank"><strong>面试算法</strong></a> — 高频面试题分类整理，含解题思路与复杂度分析</li>
-<li><a href="/computer/algorithm/leetcode/" target="_blank"><strong>LeetCode</strong></a> — 按题型分类的 LeetCode 题解</li>
-<li><a href="/computer/algorithm/notes/" target="_blank"><strong>算法笔记</strong></a> — 数据结构原理、算法设计方法论</li>
-<li><a href="/computer/algorithm/templates/" target="_blank"><strong>算法模板</strong></a> — 常用算法代码模板，方便竞赛与面试快速套用</li>
+<li><a href="/ByteLighting/computer/algorithm/for-offer/" target="_blank"><strong>面试算法</strong></a> — 高频面试题分类整理，含解题思路与复杂度分析</li>
+<li><a href="/ByteLighting/computer/algorithm/leetcode/" target="_blank"><strong>LeetCode</strong></a> — 按题型分类的 LeetCode 题解</li>
+<li><a href="/ByteLighting/computer/algorithm/notes/" target="_blank"><strong>算法笔记</strong></a> — 数据结构原理、算法设计方法论</li>
+<li><a href="/ByteLighting/computer/algorithm/templates/" target="_blank"><strong>算法模板</strong></a> — 常用算法代码模板，方便竞赛与面试快速套用</li>
 </ul>
 ]]></content>
     <published>2026-04-12T09:52:25.000Z</published>
   </entry>
   <entry>
     <title type="text">后端</title>
-    <id>https://blog.bytelighting.cn/computer/backend/</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/"/>
     <updated>2026-05-05T16:31:22.000Z</updated>
     <summary type="html"><![CDATA[<p>以 Java 生态为主线，覆盖语言基础、数据库原理与调优、Spring 全家桶 / MyBatis / 中间件等主流框架，以及实战项目复盘。从单机应用到分布式系统，兼顾理论深度与工程落地。</p>
 <h2>知识体系</h2>
 <ul>
-<li><a href="/computer/backend/java/" target="_blank"><strong>Java</strong></a> — 核心特性、集合框架、并发编程、JVM 调优</li>
-<li><a href="/computer/backend/database/" target="_blank"><strong>数据库</strong></a> — MySQL 原理与调优、Redis 缓存、分布式事务</li>
-<li><a href="/computer/backend/framework/" target="_blank"><strong>框架</strong></a> — Spring 全家桶、MyBatis、消息队列与中间件</li>
-<li><a href="/computer/backend/project/" target="_blank"><strong>项目实战</strong></a> — 完整项目经验与架构复盘</li>
+<li><a href="/ByteLighting/computer/backend/java/" target="_blank"><strong>Java</strong></a> — 核心特性、集合框架、并发编程、JVM 调优</li>
+<li><a href="/ByteLighting/computer/backend/database/" target="_blank"><strong>数据库</strong></a> — MySQL 原理与调优、Redis 缓存、分布式事务</li>
+<li><a href="/ByteLighting/computer/backend/framework/" target="_blank"><strong>框架</strong></a> — Spring 全家桶、MyBatis、消息队列与中间件</li>
+<li><a href="/ByteLighting/computer/backend/project/" target="_blank"><strong>项目实战</strong></a> — 完整项目经验与架构复盘</li>
 </ul>]]></summary>
     <content type="html"><![CDATA[<p>以 Java 生态为主线，覆盖语言基础、数据库原理与调优、Spring 全家桶 / MyBatis / 中间件等主流框架，以及实战项目复盘。从单机应用到分布式系统，兼顾理论深度与工程落地。</p>
 <h2>知识体系</h2>
 <ul>
-<li><a href="/computer/backend/java/" target="_blank"><strong>Java</strong></a> — 核心特性、集合框架、并发编程、JVM 调优</li>
-<li><a href="/computer/backend/database/" target="_blank"><strong>数据库</strong></a> — MySQL 原理与调优、Redis 缓存、分布式事务</li>
-<li><a href="/computer/backend/framework/" target="_blank"><strong>框架</strong></a> — Spring 全家桶、MyBatis、消息队列与中间件</li>
-<li><a href="/computer/backend/project/" target="_blank"><strong>项目实战</strong></a> — 完整项目经验与架构复盘</li>
+<li><a href="/ByteLighting/computer/backend/java/" target="_blank"><strong>Java</strong></a> — 核心特性、集合框架、并发编程、JVM 调优</li>
+<li><a href="/ByteLighting/computer/backend/database/" target="_blank"><strong>数据库</strong></a> — MySQL 原理与调优、Redis 缓存、分布式事务</li>
+<li><a href="/ByteLighting/computer/backend/framework/" target="_blank"><strong>框架</strong></a> — Spring 全家桶、MyBatis、消息队列与中间件</li>
+<li><a href="/ByteLighting/computer/backend/project/" target="_blank"><strong>项目实战</strong></a> — 完整项目经验与架构复盘</li>
 </ul>
 ]]></content>
     <published>2026-04-12T09:52:25.000Z</published>
   </entry>
   <entry>
     <title type="text">计算机</title>
-    <id>https://blog.bytelighting.cn/computer/technology/</id>
-    <link href="https://blog.bytelighting.cn/computer/technology/"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/technology/</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/technology/"/>
     <updated>2026-05-05T16:31:22.000Z</updated>
     <summary type="html"><![CDATA[<p>计算机基础知识体系，涵盖操作系统原理与大数据技术栈。打牢底层认知，有助于理解上层系统的设计动机，是进阶工程师的必备功底。</p>
 <h2>知识体系</h2>
 <ul>
-<li><a href="/computer/technology/operating-system/" target="_blank"><strong>操作系统</strong></a> — 进程与线程、内存管理、I/O 模型、Linux 常用命令</li>
-<li><a href="/computer/technology/big-data/" target="_blank"><strong>大数据</strong></a> — Hadoop、Spark、Flink 等大数据处理框架原理与使用</li>
+<li><a href="/ByteLighting/computer/technology/operating-system/" target="_blank"><strong>操作系统</strong></a> — 进程与线程、内存管理、I/O 模型、Linux 常用命令</li>
+<li><a href="/ByteLighting/computer/technology/big-data/" target="_blank"><strong>大数据</strong></a> — Hadoop、Spark、Flink 等大数据处理框架原理与使用</li>
 </ul>]]></summary>
     <content type="html"><![CDATA[<p>计算机基础知识体系，涵盖操作系统原理与大数据技术栈。打牢底层认知，有助于理解上层系统的设计动机，是进阶工程师的必备功底。</p>
 <h2>知识体系</h2>
 <ul>
-<li><a href="/computer/technology/operating-system/" target="_blank"><strong>操作系统</strong></a> — 进程与线程、内存管理、I/O 模型、Linux 常用命令</li>
-<li><a href="/computer/technology/big-data/" target="_blank"><strong>大数据</strong></a> — Hadoop、Spark、Flink 等大数据处理框架原理与使用</li>
+<li><a href="/ByteLighting/computer/technology/operating-system/" target="_blank"><strong>操作系统</strong></a> — 进程与线程、内存管理、I/O 模型、Linux 常用命令</li>
+<li><a href="/ByteLighting/computer/technology/big-data/" target="_blank"><strong>大数据</strong></a> — Hadoop、Spark、Flink 等大数据处理框架原理与使用</li>
 </ul>
 ]]></content>
     <published>2026-04-12T09:52:25.000Z</published>
   </entry>
   <entry>
     <title type="text">Agent Skills</title>
-    <id>https://blog.bytelighting.cn/ai/agentic/skills/agent-skills.html</id>
-    <link href="https://blog.bytelighting.cn/ai/agentic/skills/agent-skills.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/ai/agentic/skills/agent-skills.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/ai/agentic/skills/agent-skills.html"/>
     <updated>2026-05-08T14:21:01.000Z</updated>
     <summary type="html"><![CDATA[
 <h2>1. 概述</h2>
@@ -2682,8 +2682,8 @@
   </entry>
   <entry>
     <title type="text">Agent Skill 设计哲学：从联网场景到通用设计方法论</title>
-    <id>https://blog.bytelighting.cn/ai/agentic/skills/agent-skill-design-philosophy.html</id>
-    <link href="https://blog.bytelighting.cn/ai/agentic/skills/agent-skill-design-philosophy.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/ai/agentic/skills/agent-skill-design-philosophy.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/ai/agentic/skills/agent-skill-design-philosophy.html"/>
     <updated>2026-05-08T14:21:01.000Z</updated>
     <summary type="html"><![CDATA[
 <blockquote>
@@ -2738,8 +2738,8 @@
   </entry>
   <entry>
     <title type="text">2026.4 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2026/2026.4.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2026/2026.4.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.4.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.4.html"/>
     <updated>2026-05-16T17:00:22.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -2927,8 +2927,8 @@
   </entry>
   <entry>
     <title type="text">Claude Code 上下文管理实战笔记</title>
-    <id>https://blog.bytelighting.cn/program/tools/claude-code-context-management.html</id>
-    <link href="https://blog.bytelighting.cn/program/tools/claude-code-context-management.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/tools/claude-code-context-management.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/tools/claude-code-context-management.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <h2>核心认知：上下文窗口是关键</h2>
@@ -2965,8 +2965,8 @@
   </entry>
   <entry>
     <title type="text">2026.3 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2026/2026.3.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2026/2026.3.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.3.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.3.html"/>
     <updated>2026-05-16T17:00:22.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -3170,8 +3170,8 @@
   </entry>
   <entry>
     <title type="text">软件可靠性</title>
-    <id>https://blog.bytelighting.cn/architecture/ruankao/system-architect-design/software-reliability.html</id>
-    <link href="https://blog.bytelighting.cn/architecture/ruankao/system-architect-design/software-reliability.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/system-architect-design/software-reliability.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/system-architect-design/software-reliability.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <h2>1. 基本概念</h2>
@@ -3285,8 +3285,8 @@
   </entry>
   <entry>
     <title type="text">架构质量属性与评估</title>
-    <id>https://blog.bytelighting.cn/architecture/ruankao/system-architect-design/architecture-quality.html</id>
-    <link href="https://blog.bytelighting.cn/architecture/ruankao/system-architect-design/architecture-quality.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/system-architect-design/architecture-quality.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/system-architect-design/architecture-quality.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <h2>1. 软件系统质量属性</h2>
@@ -3698,8 +3698,8 @@
   </entry>
   <entry>
     <title type="text">软件系统架构</title>
-    <id>https://blog.bytelighting.cn/architecture/ruankao/system-architect-design/software-system-architecture.html</id>
-    <link href="https://blog.bytelighting.cn/architecture/ruankao/system-architect-design/software-system-architecture.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/system-architect-design/software-system-architecture.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/system-architect-design/software-system-architecture.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <h2>1. 软件架构</h2>
@@ -4245,8 +4245,8 @@
   </entry>
   <entry>
     <title type="text">2026.2 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2026/2026.2.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2026/2026.2.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.2.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.2.html"/>
     <updated>2026-05-17T07:12:36.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -4381,8 +4381,8 @@
   </entry>
   <entry>
     <title type="text">软件架构风格</title>
-    <id>https://blog.bytelighting.cn/architecture/ruankao/system-architect-design/software-architecture-styles.html</id>
-    <link href="https://blog.bytelighting.cn/architecture/ruankao/system-architect-design/software-architecture-styles.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/system-architect-design/software-architecture-styles.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/system-architect-design/software-architecture-styles.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>系统架构设计师考试核心知识点，涵盖数据流、调用/返回、仓库、虚拟机、独立构件、闭环控制、C2 等主流架构风格及架构模式概念。</p>
@@ -4734,8 +4734,8 @@
   </entry>
   <entry>
     <title type="text">2026.1 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2026/2026.1.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2026/2026.1.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.1.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.1.html"/>
     <updated>2026-05-17T07:12:36.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -4952,8 +4952,8 @@
   </entry>
   <entry>
     <title type="text">设计模式</title>
-    <id>https://blog.bytelighting.cn/architecture/ruankao/system-analysis-design/design-patterns.html</id>
-    <link href="https://blog.bytelighting.cn/architecture/ruankao/system-analysis-design/design-patterns.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/system-analysis-design/design-patterns.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/system-analysis-design/design-patterns.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <h2>1. 面向对象的设计原则（SOLID）</h2>
@@ -5220,8 +5220,8 @@
   </entry>
   <entry>
     <title type="text">系统分析与设计</title>
-    <id>https://blog.bytelighting.cn/architecture/ruankao/system-analysis-design/system-analysis-design.html</id>
-    <link href="https://blog.bytelighting.cn/architecture/ruankao/system-analysis-design/system-analysis-design.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/system-analysis-design/system-analysis-design.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/system-analysis-design/system-analysis-design.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <h2>1. 系统设计</h2>
@@ -5806,8 +5806,8 @@
   </entry>
   <entry>
     <title type="text">如何使用 Linux 下的日志分析工具</title>
-    <id>https://blog.bytelighting.cn/program/sundry/linux-log-analysis.html</id>
-    <link href="https://blog.bytelighting.cn/program/sundry/linux-log-analysis.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/sundry/linux-log-analysis.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/sundry/linux-log-analysis.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>对于后端开发来说，熟练掌握 Linux 的日志分析命令是基本功，整理了一些基于 <code>tail</code>、<code>less</code>、<code>grep</code>、<code>sed</code>、<code>awk</code> 的日志查询场景，帮助快速定位问题。</p>
@@ -5942,8 +5942,8 @@
   </entry>
   <entry>
     <title type="text">需求工程</title>
-    <id>https://blog.bytelighting.cn/architecture/ruankao/software-engineering/requirements-engineering.html</id>
-    <link href="https://blog.bytelighting.cn/architecture/ruankao/software-engineering/requirements-engineering.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/software-engineering/requirements-engineering.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/software-engineering/requirements-engineering.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -6216,8 +6216,8 @@
   </entry>
   <entry>
     <title type="text">软件系统环境与工具</title>
-    <id>https://blog.bytelighting.cn/architecture/ruankao/software-engineering/software-tools.html</id>
-    <link href="https://blog.bytelighting.cn/architecture/ruankao/software-engineering/software-tools.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/software-engineering/software-tools.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/software-engineering/software-tools.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -6285,8 +6285,8 @@
   </entry>
   <entry>
     <title type="text">软件测试</title>
-    <id>https://blog.bytelighting.cn/architecture/ruankao/software-engineering/software-testing.html</id>
-    <link href="https://blog.bytelighting.cn/architecture/ruankao/software-engineering/software-testing.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/software-engineering/software-testing.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/software-engineering/software-testing.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -6603,8 +6603,8 @@
   </entry>
   <entry>
     <title type="text">基于构件的软件工程（CBSE）</title>
-    <id>https://blog.bytelighting.cn/architecture/ruankao/software-engineering/component-based-engineering.html</id>
-    <link href="https://blog.bytelighting.cn/architecture/ruankao/software-engineering/component-based-engineering.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/software-engineering/component-based-engineering.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/software-engineering/component-based-engineering.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -6849,8 +6849,8 @@
   </entry>
   <entry>
     <title type="text">2025.12 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2025/2025.12.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2025/2025.12.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.12.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.12.html"/>
     <updated>2026-05-19T14:52:37.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -7049,8 +7049,8 @@
   </entry>
   <entry>
     <title type="text">软件工程</title>
-    <id>https://blog.bytelighting.cn/architecture/ruankao/software-engineering/software-engineering.html</id>
-    <link href="https://blog.bytelighting.cn/architecture/ruankao/software-engineering/software-engineering.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/software-engineering/software-engineering.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/software-engineering/software-engineering.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -7509,8 +7509,8 @@
   </entry>
   <entry>
     <title type="text">2025.11 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2025/2025.11.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2025/2025.11.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.11.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.11.html"/>
     <updated>2026-05-19T14:52:37.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -7689,8 +7689,8 @@
   </entry>
   <entry>
     <title type="text">上下文工程 - 解锁大模型真正潜力的关键</title>
-    <id>https://blog.bytelighting.cn/ai/agent/context-engineering/context-engineering.html</id>
-    <link href="https://blog.bytelighting.cn/ai/agent/context-engineering/context-engineering.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/ai/agent/context-engineering/context-engineering.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/ai/agent/context-engineering/context-engineering.html"/>
     <updated>2026-05-08T14:21:01.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -7787,8 +7787,8 @@
   </entry>
   <entry>
     <title type="text">2024.8 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2024/2024.8.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2024/2024.8.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2024/2024.8.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2024/2024.8.html"/>
     <updated>2026-05-09T09:55:07.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -7846,8 +7846,8 @@
   </entry>
   <entry>
     <title type="text">2024.9 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2024/2024.9.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2024/2024.9.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2024/2024.9.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2024/2024.9.html"/>
     <updated>2026-05-09T09:55:07.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -7906,8 +7906,8 @@
   </entry>
   <entry>
     <title type="text">2025.10 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2025/2025.10.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2025/2025.10.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.10.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.10.html"/>
     <updated>2026-05-19T14:52:37.000Z</updated>
     <summary type="html"><![CDATA[
 <ul>
@@ -8134,8 +8134,8 @@
   </entry>
   <entry>
     <title type="text">FastAPI -- 构建高性能 API 的 Web 框架</title>
-    <id>https://blog.bytelighting.cn/program/sundry/fastapi-intro.html</id>
-    <link href="https://blog.bytelighting.cn/program/sundry/fastapi-intro.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/sundry/fastapi-intro.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/sundry/fastapi-intro.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <div class="hint-container info">
@@ -8181,8 +8181,8 @@
   </entry>
   <entry>
     <title type="text">&amp;quot;写法+测评&amp;quot; - 调试 Agent 的 Prompt</title>
-    <id>https://blog.bytelighting.cn/ai/agent/prompt-engineering/debugging-agent-prompt.html</id>
-    <link href="https://blog.bytelighting.cn/ai/agent/prompt-engineering/debugging-agent-prompt.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/ai/agent/prompt-engineering/debugging-agent-prompt.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/ai/agent/prompt-engineering/debugging-agent-prompt.html"/>
     <updated>2026-05-08T14:21:01.000Z</updated>
     <summary type="html"><![CDATA[
 <ul>
@@ -8386,8 +8386,8 @@
   </entry>
   <entry>
     <title type="text">2025.9 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2025/2025.9.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2025/2025.9.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.9.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.9.html"/>
     <updated>2026-05-19T14:52:37.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -8626,8 +8626,8 @@
   </entry>
   <entry>
     <title type="text">2025.8 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2025/2025.8.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2025/2025.8.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.8.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.8.html"/>
     <updated>2026-05-19T14:52:37.000Z</updated>
     <summary type="html"><![CDATA[
 <ul>
@@ -8888,8 +8888,8 @@
   </entry>
   <entry>
     <title type="text">Java 之 Lambda 表达式</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/base/lambda.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/base/lambda.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/base/lambda.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/base/lambda.html"/>
     <updated>2026-05-05T16:19:55.000Z</updated>
     <summary type="html"><![CDATA[
 <p>Lambda 表达式是 Java 中匿名内部类的简化写法，结合函数式接口可以大幅简化集合数据处理、排序筛选及线程调用等场景的代码。</p>
@@ -8983,8 +8983,8 @@
   </entry>
   <entry>
     <title type="text">2025.7 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2025/2025.7.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2025/2025.7.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.7.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.7.html"/>
     <updated>2026-05-19T14:52:37.000Z</updated>
     <summary type="html"><![CDATA[
 <ul>
@@ -9208,8 +9208,8 @@
   </entry>
   <entry>
     <title type="text">2025.6 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2025/2025.6.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2025/2025.6.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.6.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.6.html"/>
     <updated>2026-05-19T14:52:37.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -9347,8 +9347,8 @@
   </entry>
   <entry>
     <title type="text">StringUtils 中的 isEmpty 与 isBlank</title>
-    <id>https://blog.bytelighting.cn/program/sundry/stringutils-isempty-isblank.html</id>
-    <link href="https://blog.bytelighting.cn/program/sundry/stringutils-isempty-isblank.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/sundry/stringutils-isempty-isblank.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/sundry/stringutils-isempty-isblank.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -9513,8 +9513,8 @@
   </entry>
   <entry>
     <title type="text">AI 工具集</title>
-    <id>https://blog.bytelighting.cn/program/tools/ai-toolset.html</id>
-    <link href="https://blog.bytelighting.cn/program/tools/ai-toolset.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/tools/ai-toolset.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/tools/ai-toolset.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>整理一下实用的 Github 开源的 AI 工具。</p>
@@ -9591,8 +9591,8 @@
   </entry>
   <entry>
     <title type="text">Prompt 最佳实践</title>
-    <id>https://blog.bytelighting.cn/ai/agent/prompt-engineering/prompt-best-practices.html</id>
-    <link href="https://blog.bytelighting.cn/ai/agent/prompt-engineering/prompt-best-practices.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/ai/agent/prompt-engineering/prompt-best-practices.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/ai/agent/prompt-engineering/prompt-best-practices.html"/>
     <updated>2026-05-08T14:21:01.000Z</updated>
     <summary type="html"><![CDATA[
 <p>System Prompt 最佳实践：system prompt（系统提示）指的是模型在生成文本或响应之前所接收的初始输入或指令，这个提示对于模型的运作至关重要</p>
@@ -9617,8 +9617,8 @@
   </entry>
   <entry>
     <title type="text">2025.5 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2025/2025.5.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2025/2025.5.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.5.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.5.html"/>
     <updated>2026-05-19T14:52:37.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -9725,8 +9725,8 @@
   </entry>
   <entry>
     <title type="text">2025.4 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2025/2025.4.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2025/2025.4.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.4.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.4.html"/>
     <updated>2026-05-19T14:52:37.000Z</updated>
     <summary type="html"><![CDATA[
 <ul>
@@ -9955,8 +9955,8 @@
   </entry>
   <entry>
     <title type="text">2025.3 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2025/2025.3.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2025/2025.3.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.3.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.3.html"/>
     <updated>2026-05-19T14:52:37.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -10160,8 +10160,8 @@
   </entry>
   <entry>
     <title type="text">MongoDB 入门</title>
-    <id>https://blog.bytelighting.cn/computer/backend/database/mongodb-intro.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/database/mongodb-intro.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/database/mongodb-intro.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/database/mongodb-intro.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>MongoDB 是一个文档型数据库，数据以类似 JSON 的文档形式存储。本文涵盖 MongoDB 基础概念、BSON 文档、安装、数据库操作、CRUD 操作、聚合操作等核心内容。</p>
@@ -10566,8 +10566,8 @@
   </entry>
   <entry>
     <title type="text">2025.2 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2025/2025.2.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2025/2025.2.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.2.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.2.html"/>
     <updated>2026-05-19T14:52:37.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -10689,8 +10689,8 @@
   </entry>
   <entry>
     <title type="text">登录认证</title>
-    <id>https://blog.bytelighting.cn/computer/backend/framework/spring/springboot-auth.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/framework/spring/springboot-auth.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/springboot-auth.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/springboot-auth.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>登录服务端的核心逻辑就是：接收前端请求传递的用户名和密码，然后再根据用户名和密码查询用户信息。若用户信息存在，则说明用户输入的用户名和密码正确；若查询到的用户不存在，则说明用户输入的用户名和密码错误。</p>
@@ -11257,8 +11257,8 @@
   </entry>
   <entry>
     <title type="text">2025.1 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2025/2025.1.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2025/2025.1.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.1.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2025/2025.1.html"/>
     <updated>2026-05-19T14:52:37.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -11491,8 +11491,8 @@
   </entry>
   <entry>
     <title type="text">Spring 开发准备</title>
-    <id>https://blog.bytelighting.cn/computer/backend/framework/spring/spring-dev-setup.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/framework/spring/spring-dev-setup.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/spring-dev-setup.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/spring-dev-setup.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>Spring Boot 开发准备工作，涵盖 REST 风格 API 规范、统一响应结果、文件上传（本地存储与云存储）、配置文件（properties/yml）及常用注解详解。</p>
@@ -11902,8 +11902,8 @@
   </entry>
   <entry>
     <title type="text">@RequestParam 和 @PathVariable 的区别</title>
-    <id>https://blog.bytelighting.cn/program/sundry/requestparam-vs-pathvariable.html</id>
-    <link href="https://blog.bytelighting.cn/program/sundry/requestparam-vs-pathvariable.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/sundry/requestparam-vs-pathvariable.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/sundry/requestparam-vs-pathvariable.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>@RequestParam 注解和 @PathVariable 注解的区别，从字面上可以看出：</p>
@@ -11955,8 +11955,8 @@
   </entry>
   <entry>
     <title type="text">Web 入门</title>
-    <id>https://blog.bytelighting.cn/computer/backend/framework/spring/springboot-web-intro.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/framework/spring/springboot-web-intro.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/springboot-web-intro.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/springboot-web-intro.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>SpringBoot Web 开发入门，涵盖 HTTP 协议、请求参数接收、响应处理、三层架构与 IOC/DI 解耦。</p>
@@ -12004,8 +12004,8 @@
   </entry>
   <entry>
     <title type="text">MyBatis-Plus Wrapper 条件构造器</title>
-    <id>https://blog.bytelighting.cn/computer/backend/framework/mybatis/mybatis-plus-wrapper.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/framework/mybatis/mybatis-plus-wrapper.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/mybatis/mybatis-plus-wrapper.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/mybatis/mybatis-plus-wrapper.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -12472,8 +12472,8 @@
   </entry>
   <entry>
     <title type="text">MyBatis 入门导航</title>
-    <id>https://blog.bytelighting.cn/computer/backend/framework/mybatis/mybatis-intro.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/framework/mybatis/mybatis-intro.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/mybatis/mybatis-intro.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/mybatis/mybatis-intro.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -12530,8 +12530,8 @@
   </entry>
   <entry>
     <title type="text">SOFA 架构模式</title>
-    <id>https://blog.bytelighting.cn/architecture/system-design/pattern/sofa-architecture-pattern.html</id>
-    <link href="https://blog.bytelighting.cn/architecture/system-design/pattern/sofa-architecture-pattern.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/architecture/system-design/pattern/sofa-architecture-pattern.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/architecture/system-design/pattern/sofa-architecture-pattern.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>SOFA（Simple Object-oriented and Flexible Architecture）是蚂蚁金服开源的基于 Spring Boot 的模块化研发框架。本文介绍 SOFABoot 功能、模块化开发方式及 SOFA 分层工程结构。</p>
@@ -12740,8 +12740,8 @@
   </entry>
   <entry>
     <title type="text">初识大数据</title>
-    <id>https://blog.bytelighting.cn/computer/technology/big-data/intro-to-big-data.html</id>
-    <link href="https://blog.bytelighting.cn/computer/technology/big-data/intro-to-big-data.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/technology/big-data/intro-to-big-data.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/technology/big-data/intro-to-big-data.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>介绍大数据的基本概念（4V 特征）、数据仓库、数据湖、湖仓一体等核心概念，以及 OLTP 与 OLAP 的区别。</p>
@@ -12834,8 +12834,8 @@
   </entry>
   <entry>
     <title type="text">2024.12 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2024/2024.12.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2024/2024.12.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2024/2024.12.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2024/2024.12.html"/>
     <updated>2026-05-09T11:10:49.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -13051,8 +13051,8 @@
   </entry>
   <entry>
     <title type="text">面试吧 - 前端模板开发</title>
-    <id>https://blog.bytelighting.cn/computer/backend/project/mianshiba-frontend.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/project/mianshiba-frontend.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/project/mianshiba-frontend.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/project/mianshiba-frontend.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>面试吧笔记第三期 - 前端模板开发</p>
@@ -13519,8 +13519,8 @@
   </entry>
   <entry>
     <title type="text">面试吧 - 后端开发</title>
-    <id>https://blog.bytelighting.cn/computer/backend/project/mianshiba-backend.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/project/mianshiba-backend.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/project/mianshiba-backend.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/project/mianshiba-backend.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>面试吧笔记第二期 - 后端开发</p>
@@ -14139,8 +14139,8 @@
   </entry>
   <entry>
     <title type="text">面试吧 - 项目介绍</title>
-    <id>https://blog.bytelighting.cn/computer/backend/project/mianshiba-intro.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/project/mianshiba-intro.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/project/mianshiba-intro.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/project/mianshiba-intro.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>面试吧笔记第一期 - 项目介绍</p>
@@ -14255,8 +14255,8 @@
   </entry>
   <entry>
     <title type="text">2024.11 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2024/2024.11.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2024/2024.11.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2024/2024.11.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2024/2024.11.html"/>
     <updated>2026-05-09T11:10:49.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -14423,8 +14423,8 @@
   </entry>
   <entry>
     <title type="text">27 一篇文章彻底弄懂生产者-消费者问题</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/27-producer-consumer.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/27-producer-consumer.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/27-producer-consumer.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/27-producer-consumer.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 <p>生产者-消费者模式是一个十分经典的多线程并发协作的模式，弄懂生产者-消费者问题能够让我们对并发编程的理解加深。所谓生产者-消费者问题，实际上主要是包含了两类线程：一种是生产者线程用于生产数据，另一种是消费者线程用于消费数据。为了解耦生产者和消费者的关系，通常会采用共享的数据区域，就像是一个仓库，生产者生产数据之后直接放置在共享数据区中，并不需要关心消费者的行为；而消费者只需要从共享数据区中去获取数据，就不再需要关心生产者的行为。</p>
@@ -14875,7 +14875,7 @@
 <p><code>void signalAll()</code>：与第一种的区别在于能够唤醒所有等待在 condition 上的线程。</p>
 </li>
 </ol>
-<p>也就是说 <code>wait</code> -&gt; <code>await</code>，<code>notify</code> -&gt; <code>Signal</code>。<a href="/computer/backend/java/concurrency/12-condition-await-signal.html" target="_blank">关于 lock 中 condition 消息通知的原理解析可以看这篇文章</a>。</p>
+<p>也就是说 <code>wait</code> -&gt; <code>await</code>，<code>notify</code> -&gt; <code>Signal</code>。<a href="/ByteLighting/computer/backend/java/concurrency/12-condition-await-signal.html" target="_blank">关于 lock 中 condition 消息通知的原理解析可以看这篇文章</a>。</p>
 <p>如果采用 lock 中 Conditon 的消息通知原理来实现生产者-消费者问题，原理同使用 <code>wait</code>/<code>notifyAll</code> 一样。直接上代码：</p>
 <div class="language-java line-numbers-mode" data-highlighter="shiki" data-ext="java" style="--shiki-light:#383A42;--shiki-dark:#abb2bf;--shiki-light-bg:#FAFAFA;--shiki-dark-bg:#282c34"><pre class="shiki shiki-themes one-light one-dark-pro vp-code"><code class="language-java"><span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">public</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD"> class</span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B"> ProductorConsumer</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF"> {</span></span>
 <span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">    private</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD"> static</span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B"> ReentrantLock</span><span style="--shiki-light:#E45649;--shiki-dark:#E06C75"> lock </span><span style="--shiki-light:#383A42;--shiki-dark:#56B6C2">=</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD"> new</span><span style="--shiki-light:#4078F2;--shiki-dark:#61AFEF"> ReentrantLock</span><span style="--shiki-light:#383A42;--shiki-dark:#E06C75">()</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">;</span></span>
@@ -14998,7 +14998,7 @@
 <li>当队列已满时，阻塞向队列中插入数据的线程，直至队列中未满；</li>
 <li>当队列为空时，阻塞从队列中获取数据的线程，直至队列非空时为止。</li>
 </ol>
-<p><a href="/computer/backend/java/concurrency/19-blocking-queue.html" target="_blank">关于 BlockingQueue 更多细节可以看这篇文章</a>。</p>
+<p><a href="/ByteLighting/computer/backend/java/concurrency/19-blocking-queue.html" target="_blank">关于 BlockingQueue 更多细节可以看这篇文章</a>。</p>
 <p>可以利用 BlockingQueue 实现生产者-消费者问题，阻塞队列完全可以充当共享数据区域，就可以很好的完成生产者和消费者线程之间的协作。</p>
 <div class="language-java line-numbers-mode" data-highlighter="shiki" data-ext="java" style="--shiki-light:#383A42;--shiki-dark:#abb2bf;--shiki-light-bg:#FAFAFA;--shiki-dark-bg:#282c34"><pre class="shiki shiki-themes one-light one-dark-pro vp-code"><code class="language-java"><span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">public</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD"> class</span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B"> ProductorConsumer</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF"> {</span></span>
 <span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">    private</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD"> static</span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B"> LinkedBlockingQueue</span><span style="--shiki-light:#E45649;--shiki-dark:#ABB2BF">&#x3C;</span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B">Integer</span><span style="--shiki-light:#E45649;--shiki-dark:#ABB2BF">></span><span style="--shiki-light:#E45649;--shiki-dark:#E06C75"> queue </span><span style="--shiki-light:#383A42;--shiki-dark:#56B6C2">=</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD"> new</span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B"> LinkedBlockingQueue</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">&#x3C;></span><span style="--shiki-light:#383A42;--shiki-dark:#E06C75">()</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">;</span></span>
@@ -15104,8 +15104,8 @@
   </entry>
   <entry>
     <title type="text">26 Java 并发工具类 - Semaphore, Exchanger</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/26-semaphore-exchanger.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/26-semaphore-exchanger.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/26-semaphore-exchanger.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/26-semaphore-exchanger.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -15292,8 +15292,8 @@
   </entry>
   <entry>
     <title type="text">25 Java 并发工具类 - CountDownLatch, CyclicBarrier</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/25-countdown-latch-cyclic-barrier.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/25-countdown-latch-cyclic-barrier.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/25-countdown-latch-cyclic-barrier.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/25-countdown-latch-cyclic-barrier.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -15459,15 +15459,15 @@
   </entry>
   <entry>
     <title type="text">24 atomic 包中的原子操作类总结</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/24-atomic-classes.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/24-atomic-classes.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/24-atomic-classes.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/24-atomic-classes.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
     <content type="html"><![CDATA[
 <!-- more -->
 <h2>1. 原子操作类介绍</h2>
-<p>在并发编程中很容易出现并发安全的问题，有一个很简单的例子就是多线程执行 <code>i++</code> 操作，就有可能获取不到正确的值，而这个问题，最常用的方法是通过 <a href="/computer/backend/java/concurrency/04-synchronized.html" target="_blank">Synchronized</a> 进行控制来达到线程安全的目的。但由于 synchronized 采用的是悲观锁策略，并不是一种特别高效的解决方案。</p>
+<p>在并发编程中很容易出现并发安全的问题，有一个很简单的例子就是多线程执行 <code>i++</code> 操作，就有可能获取不到正确的值，而这个问题，最常用的方法是通过 <a href="/ByteLighting/computer/backend/java/concurrency/04-synchronized.html" target="_blank">Synchronized</a> 进行控制来达到线程安全的目的。但由于 synchronized 采用的是悲观锁策略，并不是一种特别高效的解决方案。</p>
 <p>实际上，在 J.U.C 下的 atomic 包提供了一系列的操作简单，性能高效，并能保证线程安全的类去更新基本类型变量，数组元素，引用类型以及更新对象中的字段类型。atomic 包下的这些类都是采用的是乐观锁策略去原子更新数据，在 Java 中则是使用 CAS 操作具体实现。</p>
 <h2>2. CAS 操作</h2>
 <p>如果要弄懂 atomic 包下这些原子操作类的实现原理，首先要明白什么是 CAS 操作。</p>
@@ -15668,8 +15668,8 @@
   </entry>
   <entry>
     <title type="text">23 FutureTask 基本操作总结</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/23-future-task.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/23-future-task.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/23-future-task.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/23-future-task.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -15730,8 +15730,8 @@
   </entry>
   <entry>
     <title type="text">22 线程池之 ScheduledThreadPoolExecutor</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/22-scheduled-thread-pool.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/22-scheduled-thread-pool.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/22-scheduled-thread-pool.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/22-scheduled-thread-pool.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -15775,7 +15775,7 @@
 <span class="line"><span style="--shiki-light:#E45649;--shiki-dark:#E5C07B">    super</span><span style="--shiki-light:#383A42;--shiki-dark:#E06C75">(corePoolSize</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">,</span><span style="--shiki-light:#E45649;--shiki-dark:#E5C07B"> Integer</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">.</span><span style="--shiki-light:#E45649;--shiki-dark:#E5C07B">MAX_VALUE</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">,</span><span style="--shiki-light:#986801;--shiki-dark:#D19A66"> 0</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">,</span><span style="--shiki-light:#383A42;--shiki-dark:#E06C75"> NANOSECONDS</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">,</span></span>
 <span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">          new</span><span style="--shiki-light:#4078F2;--shiki-dark:#61AFEF"> DelayedWorkQueue</span><span style="--shiki-light:#383A42;--shiki-dark:#E06C75">()</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">,</span><span style="--shiki-light:#383A42;--shiki-dark:#E06C75"> threadFactory</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">,</span><span style="--shiki-light:#383A42;--shiki-dark:#E06C75"> handler)</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">;</span></span>
 <span class="line"><span style="--shiki-light:#383A42;--shiki-dark:#E06C75">}</span></span></code></pre>
-<div class="line-numbers" aria-hidden="true" style="counter-reset:line-number 0"><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div></div></div><p>可以看出由于 ScheduledThreadPoolExecutor 继承了 ThreadPoolExecutor，它的构造方法实际上是调用了 <a href="/computer/backend/java/concurrency/21-thread-pool-executor.html" target="_blank">ThreadPoolExecutor</a>，理解 ThreadPoolExecutor 构造方法的几个参数的意义后，理解这就很容易了。</p>
+<div class="line-numbers" aria-hidden="true" style="counter-reset:line-number 0"><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div></div></div><p>可以看出由于 ScheduledThreadPoolExecutor 继承了 ThreadPoolExecutor，它的构造方法实际上是调用了 <a href="/ByteLighting/computer/backend/java/concurrency/21-thread-pool-executor.html" target="_blank">ThreadPoolExecutor</a>，理解 ThreadPoolExecutor 构造方法的几个参数的意义后，理解这就很容易了。</p>
 <p>可以看出，ScheduledThreadPoolExecutor 的核心线程池的线程个数为指定的 corePoolSize，当核心线程池的线程个数达到 corePoolSize 后，就会将任务提交给有界阻塞队列 DelayedWorkQueue，对 DelayedWorkQueue 在下面进行详细介绍，线程池允许最大的线程个数为 <code>Integer.MAX_VALUE</code>，也就是说理论上这是一个大小无界的线程池。</p>
 <h3>1.2 特有方法</h3>
 <p>ScheduledThreadPoolExecutor 实现了 ScheduledExecutorService 接口，该接口定义了<strong>可延时执行异步任务和可周期执行异步任务的特有功能</strong>，相应的方法分别为：</p>
@@ -15908,7 +15908,7 @@
 <li><strong>新建 Worker 类，当执行任务时，就会调用被 Worker 所重写的 <code>run</code> 方法，进而会继续执行 <code>runWorker</code> 方法</strong>。</li>
 <li><strong>在 <code>runWorker</code> 方法中会调用 <code>getTask</code> 方法从阻塞队列中不断的去获取任务进行执行，直到从阻塞队列中获取的任务为 <code>null</code>，线程才结束终止</strong>。</li>
 </ol>
-<p><code>addWorker</code> 方法是 ThreadPoolExecutor 类中的方法，对 ThreadPoolExecutor 的源码分析看 <a href="/computer/backend/java/concurrency/21-thread-pool-executor.html" target="_blank">这篇文章</a>。</p>
+<p><code>addWorker</code> 方法是 ThreadPoolExecutor 类中的方法，对 ThreadPoolExecutor 的源码分析看 <a href="/ByteLighting/computer/backend/java/concurrency/21-thread-pool-executor.html" target="_blank">这篇文章</a>。</p>
 <h2>5. 总结</h2>
 <ol>
 <li>
@@ -15940,8 +15940,8 @@
   </entry>
   <entry>
     <title type="text">21 线程池 ThreadPoolExecutor 实现原理</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/21-thread-pool-executor.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/21-thread-pool-executor.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/21-thread-pool-executor.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/21-thread-pool-executor.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 <p>本文介绍 ThreadPoolExecutor 的核心构造参数、执行流程（execute 方法源码分析）、关闭策略以及线程池参数的合理配置方案。</p>
@@ -16119,20 +16119,20 @@
   </entry>
   <entry>
     <title type="text">20 并发容器之 ArrayBlockingQueue 和 LinkedBlockingQueue 实现原理详解</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/20-array-linked-blocking-queue.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/20-array-linked-blocking-queue.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/20-array-linked-blocking-queue.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/20-array-linked-blocking-queue.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
     <content type="html"><![CDATA[
 <!-- more -->
 <h2>1. ArrayBlockingQueue 简介</h2>
-<p>在多线程编程过程中，为了业务解耦和架构设计，经常会<strong>使用并发容器用于存储多线程间的共享数据</strong>，这样不仅可以保证线程安全，还可以简化各个线程操作。例如在 “生产者-消费者” 问题中，会使用阻塞队列（BlockingQueue）作为数据容器，关于 BlockingQueue 可以看 <a href="/computer/backend/java/concurrency/19-blocking-queue.html" target="_blank">这篇文章</a>。</p>
+<p>在多线程编程过程中，为了业务解耦和架构设计，经常会<strong>使用并发容器用于存储多线程间的共享数据</strong>，这样不仅可以保证线程安全，还可以简化各个线程操作。例如在 “生产者-消费者” 问题中，会使用阻塞队列（BlockingQueue）作为数据容器，关于 BlockingQueue 可以看 <a href="/ByteLighting/computer/backend/java/concurrency/19-blocking-queue.html" target="_blank">这篇文章</a>。</p>
 <p>为了加深对阻塞队列的理解，唯一的方式是对其实现原理进行理解，这篇文章就主要来看看 ArrayBlockingQueue 和 LinkedBlockingQueue 的实现原理。</p>
 <h2>2. ArrayBlockingQueue 实现原理</h2>
 <p>阻塞队列最核心的功能是，<strong>能够可阻塞式的插入和删除队列元素</strong>。</p>
 <p>当前队列为空时，会阻塞消费数据的线程，直至队列非空时，通知被阻塞的线程；当队列满时，会阻塞插入数据的线程，直至队列未满时，通知插入数据的线程（生产者线程）。</p>
-<p>多线程中消息通知机制最常用的是 Lock 的 <a href="/computer/backend/java/concurrency/12-condition-await-signal.html" target="_blank">Condition 机制</a>。那么 ArrayBlockingQueue 的实现是不是也会采用 Condition 的通知机制呢？下面来看看。</p>
+<p>多线程中消息通知机制最常用的是 Lock 的 <a href="/ByteLighting/computer/backend/java/concurrency/12-condition-await-signal.html" target="_blank">Condition 机制</a>。那么 ArrayBlockingQueue 的实现是不是也会采用 Condition 的通知机制呢？下面来看看。</p>
 <h3>2.1 ArrayBlockingQueue 的主要属性</h3>
 <p>ArrayBlockingQueue 的主要属性如下:</p>
 <div class="language-java line-numbers-mode" data-highlighter="shiki" data-ext="java" style="--shiki-light:#383A42;--shiki-dark:#abb2bf;--shiki-light-bg:#FAFAFA;--shiki-dark-bg:#282c34"><pre class="shiki shiki-themes one-light one-dark-pro vp-code"><code class="language-java"><span class="line"><span style="--shiki-light:#A0A1A7;--shiki-light-font-style:italic;--shiki-dark:#7F848E;--shiki-dark-font-style:italic">/** The queued items */</span></span>
@@ -16379,15 +16379,15 @@
   </entry>
   <entry>
     <title type="text">19 并发容器之 BlockingQueue</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/19-blocking-queue.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/19-blocking-queue.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/19-blocking-queue.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/19-blocking-queue.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
     <content type="html"><![CDATA[
 <!-- more -->
 <h2>1. BlockingQueue 简介</h2>
-<p>在实际编程中，会经常使用到 JDK 中 Collection 集合框架中的各种容器类如实现 List，Map，Queue 接口的容器类，但是这些容器类基本上不是线程安全的，除了使用 Collections 可以将其转换为线程安全的容器，<span v-pre class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>o</mi><mi>u</mi><mi>g</mi><mtext> </mtext><mi>L</mi><mi>e</mi><mi>a</mi></mrow><annotation encoding="application/x-tex">Doug \ Lea</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mord mathnormal">o</span><span class="mord mathnormal" style="margin-right:0.0359em;">ug</span><span class="mspace"> </span><span class="mord mathnormal">L</span><span class="mord mathnormal">e</span><span class="mord mathnormal">a</span></span></span></span> 大师为我们都准备了对应的线程安全的容器，如实现 List 接口的 <a href="/computer/backend/java/concurrency/16-copy-on-write-arraylist.html" target="_blank">CopyOnWriteArrayList</a>，实现 Map 接口的 <a href="/computer/backend/java/concurrency/14-concurrent-hashmap.html" target="_blank">ConcurrentHashMap</a>，实现 Queue 接口的 <a href="/computer/backend/java/concurrency/15-concurrent-linked-queue.html" target="_blank">ConcurrentLinkedQueue</a>。</p>
+<p>在实际编程中，会经常使用到 JDK 中 Collection 集合框架中的各种容器类如实现 List，Map，Queue 接口的容器类，但是这些容器类基本上不是线程安全的，除了使用 Collections 可以将其转换为线程安全的容器，<span v-pre class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>o</mi><mi>u</mi><mi>g</mi><mtext> </mtext><mi>L</mi><mi>e</mi><mi>a</mi></mrow><annotation encoding="application/x-tex">Doug \ Lea</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mord mathnormal">o</span><span class="mord mathnormal" style="margin-right:0.0359em;">ug</span><span class="mspace"> </span><span class="mord mathnormal">L</span><span class="mord mathnormal">e</span><span class="mord mathnormal">a</span></span></span></span> 大师为我们都准备了对应的线程安全的容器，如实现 List 接口的 <a href="/ByteLighting/computer/backend/java/concurrency/16-copy-on-write-arraylist.html" target="_blank">CopyOnWriteArrayList</a>，实现 Map 接口的 <a href="/ByteLighting/computer/backend/java/concurrency/14-concurrent-hashmap.html" target="_blank">ConcurrentHashMap</a>，实现 Queue 接口的 <a href="/ByteLighting/computer/backend/java/concurrency/15-concurrent-linked-queue.html" target="_blank">ConcurrentLinkedQueue</a>。</p>
 <p>最常用的 “<strong>生产者-消费者</strong>” 问题中，队列通常被视作线程间操作的数据容器，这样就可以对各个模块的业务功能进行解耦，生产者将 “生产” 出来的数据放置在数据容器中，而消费者仅仅只需要在 “数据容器” 中进行获取数据即可，这样生产者线程和消费者线程就能够进行解耦，只专注于自己的业务功能即可。</p>
 <p>阻塞队列（BlockingQueue）被广泛使用在 “生产者-消费者” 问题中，其原因是 BlockingQueue 提供了可阻塞的插入和移除的方法。<strong>当队列容器已满，生产者线程会被阻塞，直到队列未满；当队列容器为空时，消费者线程会被阻塞，直至队列非空时为止</strong>。</p>
 <h2>2. 基本操作</h2>
@@ -16488,8 +16488,8 @@
   </entry>
   <entry>
     <title type="text">18 从源码深入详解 ThreadLocal 内存泄漏问题</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/18-threadlocal-memory-leak.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/18-threadlocal-memory-leak.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/18-threadlocal-memory-leak.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/18-threadlocal-memory-leak.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -16500,7 +16500,7 @@
 <p>如果将同步机制和 threadLocal 做一个横向比较的话，同步机制就是通过控制线程访问共享对象的顺序，而 threadLocal 就是为每一个线程分配一个该对象，各用各的互不影响。</p>
 <p>打个比方说，现在有 <span v-pre class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn></mrow><annotation encoding="application/x-tex">100</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">100</span></span></span></span> 个同学需要填写一张表格但是只有一支笔，同步就相当于 A 使用完这支笔后给 B，B 使用后给 C 用......老师就控制着这支笔的使用顺序，使得同学之间不会产生冲突。而 threadLocal 就相当于，老师直接准备了 <span v-pre class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn></mrow><annotation encoding="application/x-tex">100</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">100</span></span></span></span> 支笔，这样每个同学都使用自己的，同学之间就不会产生冲突。</p>
 <p>很显然这就是两种不同的思路，同步机制以 “时间换空间”，由于每个线程在同一时刻共享对象只能被一个线程访问造成整体上响应时间增加，但是对象只占有一份内存，牺牲了时间效率换来了空间效率即 “时间换空间”。而 threadLocal，为每个线程都分配了一份对象，自然而然内存使用率增加，每个线程各用各的，整体上时间效率要增加很多，牺牲了空间效率换来时间效率即 “空间换时间”。</p>
-<p>关于 threadLocal，threadLocalMap 更多的细节可以看 <a href="/computer/backend/java/concurrency/17-threadlocal.html" target="_blank">上一篇文章</a>，给出了很详细的各个方面的知识。threadLocal，threadLocalMap，entry 之间的关系如下图所示：</p>
+<p>关于 threadLocal，threadLocalMap 更多的细节可以看 <a href="/ByteLighting/computer/backend/java/concurrency/17-threadlocal.html" target="_blank">上一篇文章</a>，给出了很详细的各个方面的知识。threadLocal，threadLocalMap，entry 之间的关系如下图所示：</p>
 <figure><img src="https://cloud.bytelighting.cn/f/RzaCg/17.1 ThreadLocal各引用间的关系.png" alt="ThreadLocal 各引用间的关系" tabindex="0" loading="lazy"><figcaption>ThreadLocal 各引用间的关系</figcaption></figure>
 <p>上图中，实线代表强引用，虚线代表的是弱引用，如果 threadLocal 外部强引用被置为 <code>null</code>（<code>threadLocalInstance = null</code>）的话，threadLocal 实例就没有一条引用链路可达，很显然在 GC（垃圾回收）的时候势必会被回收，因此 entry 就存在 key 为 <code>null</code> 的情况，无法通过一个 Key 为 <code>null</code> 去访问到该 entry 的 value。</p>
 <p>同时，就存在了这样一条引用链：<code>threadRef -&gt; currentThread -&gt; threadLocalMap -&gt; entry -&gt; valueRef -&gt; valueMemory</code>，导致在垃圾回收的时候进行可达性分析的时候，value 可达从而不会被回收掉，但是该 value 永远不能被访问到，这样就存在了内存泄漏。</p>
@@ -16896,8 +16896,8 @@
   </entry>
   <entry>
     <title type="text">17 并发容器之 ThreadLocal</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/17-threadlocal.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/17-threadlocal.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/17-threadlocal.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/17-threadlocal.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 <p>本文深入分析 ThreadLocal 的实现原理，包括 set/get/remove 核心方法、ThreadLocalMap 的散列表设计（开放寻址法）、Entry 弱引用机制以及潜在的内存泄漏问题。</p>
@@ -17270,8 +17270,8 @@
   </entry>
   <entry>
     <title type="text">16 并发容器之 CopyOnWriteArrayList</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/16-copy-on-write-arraylist.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/16-copy-on-write-arraylist.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/16-copy-on-write-arraylist.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/16-copy-on-write-arraylist.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -17280,7 +17280,7 @@
 <h2>1. CopyOnWriteArrayList 简介</h2>
 <p>Java 学习者都清楚 ArrayList 并不是线程安全的，在读线程在读取 ArrayList 的时候如果有写线程在写数据，基于 fast-fail 机制，会抛出 ConcurrentModificationException 异常，也就是说 ArrayList 并不是一个线程安全的容器，当然我们可以用 Vector，或者用 Collections 的静态方法将 ArrayList 包装成一个线程安全的类，但是这些方式都是采用 Java 关键字 <code>synchronzied</code> 对方法进行修饰，利用独占式锁来保证线程安全的。但是，由于独占式锁在同一时刻只有一个线程能够获取到对象监视器，很显然这种方式效率并不是太高。</p>
 <p>回到业务场景中，有很多业务往往是读多写少的，比如系统配置的信息，除了在初始进行系统配置的时候需要写入数据，其他大部分时刻其他模块之后对系统信息只需要进行读取，又比如白名单，黑名单等配置，只需要读取名单配置然后检测当前用户是否在该配置范围以内。类似的还有很多业务场景，它们都是属于<strong>读多写少</strong>的场景。</p>
-<p>如果在这种情况用到上述的方法，使用 Vector，Collections 转换的这些方式是不合理的，因为尽管多个读线程从同一个数据容器中读取数据，但是读线程对数据容器的数据并不会发生发生修改。自然而然的我们会想到 ReenTrantReadWriteLock（关于读写锁可以看<a href="/computer/backend/java/concurrency/11-reentrant-read-write-lock.html" target="_blank">这篇文章</a>），通过<strong>读写分离</strong>的思想，使得读读之间不会阻塞，无疑如果一个 list 能够做到被多个读线程读取的话，性能会大大提升。但是，如果仅仅是将 list 通过读写锁（ReentrantReadWriteLock）进行再一次封装的话，由于读写锁的特性，当写锁被写线程获取后，读写线程都会被阻塞。所以如果仅使用读写锁对 list 进行封装的话，仍然存在读线程在读数据的时候被阻塞的情况，如果想 list 的读效率更高的话，这里就是我们的突破口，如果我们保证读线程无论什么时候都不被阻塞，效率岂不是会更高？</p>
+<p>如果在这种情况用到上述的方法，使用 Vector，Collections 转换的这些方式是不合理的，因为尽管多个读线程从同一个数据容器中读取数据，但是读线程对数据容器的数据并不会发生发生修改。自然而然的我们会想到 ReenTrantReadWriteLock（关于读写锁可以看<a href="/ByteLighting/computer/backend/java/concurrency/11-reentrant-read-write-lock.html" target="_blank">这篇文章</a>），通过<strong>读写分离</strong>的思想，使得读读之间不会阻塞，无疑如果一个 list 能够做到被多个读线程读取的话，性能会大大提升。但是，如果仅仅是将 list 通过读写锁（ReentrantReadWriteLock）进行再一次封装的话，由于读写锁的特性，当写锁被写线程获取后，读写线程都会被阻塞。所以如果仅使用读写锁对 list 进行封装的话，仍然存在读线程在读数据的时候被阻塞的情况，如果想 list 的读效率更高的话，这里就是我们的突破口，如果我们保证读线程无论什么时候都不被阻塞，效率岂不是会更高？</p>
 <p>于是乎，<span v-pre class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>o</mi><mi>u</mi><mi>g</mi><mtext> </mtext><mi>L</mi><mi>e</mi><mi>a</mi></mrow><annotation encoding="application/x-tex">Doug \ Lea</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="mord mathnormal">o</span><span class="mord mathnormal" style="margin-right:0.0359em;">ug</span><span class="mspace"> </span><span class="mord mathnormal">L</span><span class="mord mathnormal">e</span><span class="mord mathnormal">a</span></span></span></span> 大师为我们提供了 CopyOnWriteArrayList 容器可以保证线程安全，保证读读之间在任何时候都不会被阻塞，CopyOnWriteArrayList 也被广泛应用于很多业务场景之中，值得好好认识一番。</p>
 <h2>2. COW 的设计思想</h2>
 <p>如上述所说，如果简单的使用读写锁的话，在写锁被获取之后，读写线程被阻塞，只有当写锁被释放后读线程才有机会获取到锁从而读到最新的数据，<strong>站在读线程的角度来看，即读线程任何时候都是获取到最新的数据，满足数据实时性</strong>。既然我们说到要进行优化，必然有 trade-off，通过<strong>牺牲数据实时性满足数据的最终一致性</strong>。而 CopyOnWriteArrayList 就是通过 <strong>Copy-On-Write(COW)</strong>，即<strong>写时复制</strong>的思想，通过延时更新的策略来实现数据的最终一致性，并且能够保证读线程间不阻塞。</p>
@@ -17379,8 +17379,8 @@
   </entry>
   <entry>
     <title type="text">华宇信息笔试 - 1016</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/for-offer/huayu-1016.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/for-offer/huayu-1016.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/huayu-1016.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/huayu-1016.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -17527,8 +17527,8 @@
   </entry>
   <entry>
     <title type="text">百度笔试 - 1015</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/for-offer/baidu-1015.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/for-offer/baidu-1015.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/baidu-1015.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/baidu-1015.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -17664,8 +17664,8 @@
   </entry>
   <entry>
     <title type="text">15 并发容器之 ConcurrentLinkedQueue</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/15-concurrent-linked-queue.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/15-concurrent-linked-queue.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/15-concurrent-linked-queue.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/15-concurrent-linked-queue.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -17681,7 +17681,7 @@
 <span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">    volatile</span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B"> Node</span><span style="--shiki-light:#E45649;--shiki-dark:#ABB2BF">&#x3C;</span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B">E</span><span style="--shiki-light:#E45649;--shiki-dark:#ABB2BF">></span><span style="--shiki-light:#E45649;--shiki-dark:#E06C75"> next</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">;</span></span>
 <span class="line"><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">	.......</span></span>
 <span class="line"><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">}</span></span></code></pre>
-<div class="line-numbers" aria-hidden="true" style="counter-reset:line-number 0"><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div></div></div><p>Node 节点主要包含了两个域：一个是数据域 <code>item</code>，另一个是 <code>next</code> 指针，用于指向下一个节点从而构成链式队列。并且都是用volatile进行修饰的，以保证内存可见性（关于 volatile 可以看<a href="/computer/backend/java/concurrency/05-volatile.html" target="_blank">这篇文章</a>）。</p>
+<div class="line-numbers" aria-hidden="true" style="counter-reset:line-number 0"><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div></div></div><p>Node 节点主要包含了两个域：一个是数据域 <code>item</code>，另一个是 <code>next</code> 指针，用于指向下一个节点从而构成链式队列。并且都是用volatile进行修饰的，以保证内存可见性（关于 volatile 可以看<a href="/ByteLighting/computer/backend/java/concurrency/05-volatile.html" target="_blank">这篇文章</a>）。</p>
 <p>另外 ConcurrentLinkedQueue 含有这样两个成员变量：</p>
 <div class="language-java line-numbers-mode" data-highlighter="shiki" data-ext="java" style="--shiki-light:#383A42;--shiki-dark:#abb2bf;--shiki-light-bg:#FAFAFA;--shiki-dark-bg:#282c34"><pre class="shiki shiki-themes one-light one-dark-pro vp-code"><code class="language-java"><span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">private</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD"> transient</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD"> volatile</span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B"> Node</span><span style="--shiki-light:#E45649;--shiki-dark:#ABB2BF">&#x3C;</span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B">E</span><span style="--shiki-light:#E45649;--shiki-dark:#ABB2BF">></span><span style="--shiki-light:#E45649;--shiki-dark:#E06C75"> head</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">;</span></span>
 <span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">private</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD"> transient</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD"> volatile</span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B"> Node</span><span style="--shiki-light:#E45649;--shiki-dark:#ABB2BF">&#x3C;</span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B">E</span><span style="--shiki-light:#E45649;--shiki-dark:#ABB2BF">></span><span style="--shiki-light:#E45649;--shiki-dark:#E06C75"> tail</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">;</span></span></code></pre>
@@ -17722,8 +17722,8 @@
   </entry>
   <entry>
     <title type="text">14 并发容器之 ConcurrentHashMap</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/14-concurrent-hashmap.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/14-concurrent-hashmap.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/14-concurrent-hashmap.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/14-concurrent-hashmap.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -18433,8 +18433,8 @@
   </entry>
   <entry>
     <title type="text">慧策笔试 - 1002</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/for-offer/huice-1002.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/for-offer/huice-1002.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/huice-1002.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/huice-1002.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -18503,15 +18503,15 @@
   </entry>
   <entry>
     <title type="text">13 LockSupport 工具</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/13-lock-support.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/13-lock-support.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/13-lock-support.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/13-lock-support.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
     <content type="html"><![CDATA[
 <!-- more -->
 <h2>1. LockSupport 简介</h2>
-<p>在之前介绍 <a href="/computer/backend/java/concurrency/09-aqs-deep-dive.html" target="_blank">AQS 的底层实现</a>，以及在 <a href="/computer/backend/java/concurrency/10-reentrant-lock.html" target="_blank">ReentrantLock</a> 和 <a href="/computer/backend/java/concurrency/11-reentrant-read-write-lock.html" target="_blank">ReentReadWriteLocks</a> 中，介绍过线程间等待/通知机制使用 Condition 时都会调用 <code>LockSupport.park()</code> 方法和 <code>LockSupport.unpark()</code> 方法。关于这个在同步组件的实现中被频繁使用的 LockSupport 究竟为何方神圣，现在来看看。</p>
+<p>在之前介绍 <a href="/ByteLighting/computer/backend/java/concurrency/09-aqs-deep-dive.html" target="_blank">AQS 的底层实现</a>，以及在 <a href="/ByteLighting/computer/backend/java/concurrency/10-reentrant-lock.html" target="_blank">ReentrantLock</a> 和 <a href="/ByteLighting/computer/backend/java/concurrency/11-reentrant-read-write-lock.html" target="_blank">ReentReadWriteLocks</a> 中，介绍过线程间等待/通知机制使用 Condition 时都会调用 <code>LockSupport.park()</code> 方法和 <code>LockSupport.unpark()</code> 方法。关于这个在同步组件的实现中被频繁使用的 LockSupport 究竟为何方神圣，现在来看看。</p>
 <p>LockSupport 位于 java.util.concurrent.locks 包下，有兴趣的可以直接去看源码，该类的方法并不是很多。LockSupprot 是线程的阻塞原语，用来阻塞线程和唤醒线程。</p>
 <p>每个使用 LockSupport 的线程都会与一个<strong>许可</strong>关联，如果该许可可用，并且可在线程中使用，则调用 <code>park()</code> 将会立即返回，否则可能阻塞。如果许可尚不可用，则可以调用 <code>unpark()</code> 使其可用。但是注意<strong>许可不可重入</strong>，也就是说只能调用一次 <code>park()</code> 方法，否则会一直阻塞。</p>
 <h2>2. LockSupport方法介绍</h2>
@@ -18579,8 +18579,8 @@
   </entry>
   <entry>
     <title type="text">小米笔试 - 1012</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/for-offer/xiaomi-1012.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/for-offer/xiaomi-1012.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/xiaomi-1012.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/xiaomi-1012.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -18738,8 +18738,8 @@
   </entry>
   <entry>
     <title type="text">飞鱼科技笔试 - 1013</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/for-offer/feiyu-1013.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/for-offer/feiyu-1013.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/feiyu-1013.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/feiyu-1013.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -18943,8 +18943,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">神州信息笔试 - 1009</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/for-offer/shenzhou-1009.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/for-offer/shenzhou-1009.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/shenzhou-1009.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/shenzhou-1009.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -19067,8 +19067,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">瑞幸笔试 - 1010</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/for-offer/luckin-1010.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/for-offer/luckin-1010.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/luckin-1010.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/luckin-1010.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -19168,8 +19168,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">宇信科技笔试 - 1012</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/for-offer/yuxin-1012.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/for-offer/yuxin-1012.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/yuxin-1012.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/yuxin-1012.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -19319,8 +19319,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">12 详解 Condition 的 await 和 signal 等待通知机制</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/12-condition-await-signal.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/12-condition-await-signal.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/12-condition-await-signal.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/12-condition-await-signal.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -19362,7 +19362,7 @@ Products 表含有字段 prod_name 代表产品名称<br>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#A0A1A7;--shiki-light-font-style:italic;--shiki-dark:#7F848E;--shiki-dark-font-style:italic">/** Last node of condition queue. */</span></span>
 <span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">private</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD"> transient</span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B"> Node</span><span style="--shiki-light:#E45649;--shiki-dark:#E06C75"> lastWaiter</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">;</span></span></code></pre>
-<div class="line-numbers" aria-hidden="true" style="counter-reset:line-number 0"><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div></div></div><p>可以发现 ConditionObject 通过持有等待队列的头尾指针来管理等待队列。需要注意的是 Node 类复用了在 AQS 中的 Node 类，其节点状态和相关属性可以去看 <a href="/computer/backend/java/concurrency/09-aqs-deep-dive.html" target="_blank">AQS的实现原理</a>。</p>
+<div class="line-numbers" aria-hidden="true" style="counter-reset:line-number 0"><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div></div></div><p>可以发现 ConditionObject 通过持有等待队列的头尾指针来管理等待队列。需要注意的是 Node 类复用了在 AQS 中的 Node 类，其节点状态和相关属性可以去看 <a href="/ByteLighting/computer/backend/java/concurrency/09-aqs-deep-dive.html" target="_blank">AQS的实现原理</a>。</p>
 <p>Node 类有这样一个属性：</p>
 <div class="language-java line-numbers-mode" data-highlighter="shiki" data-ext="java" style="--shiki-light:#383A42;--shiki-dark:#abb2bf;--shiki-light-bg:#FAFAFA;--shiki-dark-bg:#282c34"><pre class="shiki shiki-themes one-light one-dark-pro vp-code"><code class="language-java"><span class="line"><span style="--shiki-light:#A0A1A7;--shiki-light-font-style:italic;--shiki-dark:#7F848E;--shiki-dark-font-style:italic">//后继节点</span></span>
 <span class="line"><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B">Node</span><span style="--shiki-light:#E45649;--shiki-dark:#E06C75"> nextWaiter</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">;</span></span></code></pre>
@@ -19564,7 +19564,7 @@ Products 表含有字段 prod_name 代表产品名称<br>
 <div class="line-numbers" aria-hidden="true" style="counter-reset:line-number 0"><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div><div class="line-number"></div></div></div><p>关键逻辑请看注释，这段代码主要做了两件事情：</p>
 <ol>
 <li>将头结点的状态更改为 CONDITION</li>
-<li>调用 <code>enq</code> 方法，将该节点尾插入到同步队列中（关于 <code>enq</code>方法请看 <a href="/computer/backend/java/concurrency/09-aqs-deep-dive.html" target="_blank">AQS的底层实现</a>）</li>
+<li>调用 <code>enq</code> 方法，将该节点尾插入到同步队列中（关于 <code>enq</code>方法请看 <a href="/ByteLighting/computer/backend/java/concurrency/09-aqs-deep-dive.html" target="_blank">AQS的底层实现</a>）</li>
 </ol>
 <p>现在我们可以得出结论：<strong>调用 condition 的 <code>signal</code> 的前提条件是当前线程已经获取了 lock，该方法会使得等待队列中的头节点即等待时间最长的那个节点移入到同步队列，而移入到同步队列后才有机会使得等待线程被唤醒，即从 <code>await</code> 方法中的 <code>LockSupport.park(this)</code> 方法中返回，从而才有机会使得调用 <code>await</code> 方法的线程成功退出</strong>。</p>
 <p><code>signal</code> 执行示意图如下图：</p>
@@ -19650,8 +19650,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">最长有效括号</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/longest-valid-parentheses.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/longest-valid-parentheses.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/longest-valid-parentheses.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/longest-valid-parentheses.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -19781,8 +19781,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">分割等和子集</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/partition-equal-subset-sum.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/partition-equal-subset-sum.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/partition-equal-subset-sum.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/partition-equal-subset-sum.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -19851,8 +19851,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">11 深入理解读写锁 ReentrantReadWriteLock</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/11-reentrant-read-write-lock.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/11-reentrant-read-write-lock.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/11-reentrant-read-write-lock.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/11-reentrant-read-write-lock.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -19877,7 +19877,7 @@ Products 表含有字段 prod_name 代表产品名称<br>
 <p>下面我们带着这三个问题，去深入了解下读写锁。</p>
 <h2>2. 写锁详解</h2>
 <h3>2.1 写锁的获取</h3>
-<p>同步组件的实现聚合了同步器（AQS），并通过重写同步器（AQS）中的方法实现同步组件的同步语义（关于同步组件的实现层级结构可以看<a href="/computer/backend/java/concurrency/08-lock-and-aqs-intro.html" target="_blank">这篇文章</a>，AQS的底层实现分析可以看<a href="/computer/backend/java/concurrency/09-aqs-deep-dive.html" target="_blank">这篇文章</a>）。</p>
+<p>同步组件的实现聚合了同步器（AQS），并通过重写同步器（AQS）中的方法实现同步组件的同步语义（关于同步组件的实现层级结构可以看<a href="/ByteLighting/computer/backend/java/concurrency/08-lock-and-aqs-intro.html" target="_blank">这篇文章</a>，AQS的底层实现分析可以看<a href="/ByteLighting/computer/backend/java/concurrency/09-aqs-deep-dive.html" target="_blank">这篇文章</a>）。</p>
 <p>因此，写锁的实现依然也是采用这种方式。在同一时刻写锁是不能被多个线程所获取，很显然写锁是独占式锁，而实现写锁的同步语义是通过重写 AQS 中的 <code>tryAcquire</code> 方法实现的。源码为:</p>
 <div class="language-java line-numbers-mode" data-highlighter="shiki" data-ext="java" style="--shiki-light:#383A42;--shiki-dark:#abb2bf;--shiki-light-bg:#FAFAFA;--shiki-dark-bg:#282c34"><pre class="shiki shiki-themes one-light one-dark-pro vp-code"><code class="language-java"><span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">protected</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD"> final</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD"> boolean</span><span style="--shiki-light:#4078F2;--shiki-dark:#61AFEF"> tryAcquire</span><span style="--shiki-light:#383A42;--shiki-dark:#E06C75">(</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">int</span><span style="--shiki-light:#383A42;--shiki-dark:#E06C75"> acquires) {</span></span>
 <span class="line"><span style="--shiki-light:#A0A1A7;--shiki-light-font-style:italic;--shiki-dark:#7F848E;--shiki-dark-font-style:italic">    /*</span></span>
@@ -20077,8 +20077,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">10 彻底理解 ReentrantLock</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/10-reentrant-lock.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/10-reentrant-lock.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/10-reentrant-lock.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/10-reentrant-lock.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -20193,8 +20193,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">乘积最大子数组</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/maximum-product-subarray.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/maximum-product-subarray.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/maximum-product-subarray.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/maximum-product-subarray.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -20242,8 +20242,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">最长递增子序列</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/longest-increasing-subsequence.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/longest-increasing-subsequence.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/longest-increasing-subsequence.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/longest-increasing-subsequence.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -20389,8 +20389,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">单词拆分</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/word-break.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/word-break.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/word-break.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/word-break.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -20476,8 +20476,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">Java 实现本地缓存的几种方式</title>
-    <id>https://blog.bytelighting.cn/program/sundry/java-local-cache.html</id>
-    <link href="https://blog.bytelighting.cn/program/sundry/java-local-cache.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/sundry/java-local-cache.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/sundry/java-local-cache.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -20778,8 +20778,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">深入理解 IoC</title>
-    <id>https://blog.bytelighting.cn/computer/backend/framework/spring/spring-ioc-deep-dive.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/framework/spring/spring-ioc-deep-dive.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/spring-ioc-deep-dive.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/spring-ioc-deep-dive.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>Spring IoC 容器的核心概念、注入形式以及各组件体系（Resource、BeanFactory、BeanDefinition、ApplicationContext 等）的深度解析。</p>
@@ -20890,8 +20890,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">RuoYi 定时任务</title>
-    <id>https://blog.bytelighting.cn/computer/backend/project/ruoyi-scheduled-task.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/project/ruoyi-scheduled-task.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/project/ruoyi-scheduled-task.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/project/ruoyi-scheduled-task.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -20927,8 +20927,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">RuoYi RBAC 权限控制</title>
-    <id>https://blog.bytelighting.cn/computer/backend/project/ruoyi-rbac.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/project/ruoyi-rbac.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/project/ruoyi-rbac.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/project/ruoyi-rbac.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -21240,8 +21240,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">09 深入理解 AQS</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/09-aqs-deep-dive.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/09-aqs-deep-dive.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/09-aqs-deep-dive.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/09-aqs-deep-dive.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 <p>本文通过源码分析 AbstractQueuedSynchronizer 的核心实现，包括同步队列的数据结构、独占锁与共享锁的获取和释放流程，以及可中断锁和超时等待机制。</p>
@@ -21712,8 +21712,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">同程旅行笔试 - 0924</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/for-offer/tongcheng-0924.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/for-offer/tongcheng-0924.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/tongcheng-0924.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/tongcheng-0924.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -21857,8 +21857,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">06 你真的了解 final 吗</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/06-final-keyword.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/06-final-keyword.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/06-final-keyword.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/06-final-keyword.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -22122,8 +22122,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">05 彻底理解 volatile</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/05-volatile.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/05-volatile.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/05-volatile.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/05-volatile.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 <p>本文全面解析 volatile 关键字的实现原理，包括缓存一致性协议、happens-before 关系、内存语义以及内存屏障的插入策略。</p>
@@ -22247,8 +22247,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">04 彻底理解 synchronized</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/04-synchronized.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/04-synchronized.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/04-synchronized.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/04-synchronized.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 <p>本文深入剖析 synchronized 关键字的实现原理，包括对象锁（monitor）机制、happens-before 关系、内存语义，以及 JDK 1.6 引入的偏向锁、轻量级锁等优化策略。</p>
@@ -22435,8 +22435,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">03 Java 内存模型及 happens-before</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/03-jmm-happens-before.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/03-jmm-happens-before.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/03-jmm-happens-before.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/03-jmm-happens-before.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 <p>本文介绍 JMM（Java Memory Model）的核心概念，包括线程通信机制、内存抽象结构、重排序规则以及 happens-before 原则，帮助理解并发编程中的可见性和有序性问题。</p>
@@ -22591,8 +22591,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">07 三大性质总结：原子性、可见性、有序性</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/07-three-properties.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/07-three-properties.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/07-three-properties.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/07-three-properties.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -22728,8 +22728,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">08 初识 Lock 与 AQS</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/08-lock-and-aqs-intro.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/08-lock-and-aqs-intro.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/08-lock-and-aqs-intro.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/08-lock-and-aqs-intro.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -22952,8 +22952,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">58同城笔试 - 0920</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/for-offer/58tongcheng-0920.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/for-offer/58tongcheng-0920.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/58tongcheng-0920.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/58tongcheng-0920.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -23117,8 +23117,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">02 线程状态及其属性</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/02-thread-states.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/02-thread-states.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/02-thread-states.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/02-thread-states.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 <p>线程的 6 种状态:</p>
@@ -23458,8 +23458,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">01 并发的优缺点</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/concurrency/01-concurrency-pros-cons.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/concurrency/01-concurrency-pros-cons.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/01-concurrency-pros-cons.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/01-concurrency-pros-cons.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 <p>本文从硬件发展与业务场景两个角度分析并发编程的必要性，同时讨论频繁上下文切换和线程安全等缺点，并介绍同步/异步、并发/并行、阻塞/非阻塞、临界区等基础概念。</p>
@@ -23588,8 +23588,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">小黑盒笔试 - 0907</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/for-offer/xiaoheihe-0907.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/for-offer/xiaoheihe-0907.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/xiaoheihe-0907.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/xiaoheihe-0907.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -23787,8 +23787,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">好未来笔试 - 0906</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/for-offer/haoweilai-0906.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/for-offer/haoweilai-0906.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/haoweilai-0906.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/haoweilai-0906.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -23878,8 +23878,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">360笔试 - 0914</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/for-offer/360-0914.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/for-offer/360-0914.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/360-0914.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/360-0914.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -24020,8 +24020,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">滴滴笔试 - 0913</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/for-offer/didi-0913.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/for-offer/didi-0913.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/didi-0913.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/didi-0913.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -24141,8 +24141,8 @@ Products 表含有字段 prod_name 代表产品名称<br>
   </entry>
   <entry>
     <title type="text">水滴笔试 - 0912</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/for-offer/shuidi-0912.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/for-offer/shuidi-0912.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/shuidi-0912.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/shuidi-0912.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -24299,8 +24299,8 @@ $0 \leq $ 二叉树的结点数 $ \leq 1500$</p>
   </entry>
   <entry>
     <title type="text">深信服笔试 - 0910</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/for-offer/shenzhenfu-0910.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/for-offer/shenzhenfu-0910.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/shenzhenfu-0910.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/shenzhenfu-0910.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -24601,8 +24601,8 @@ $0 \leq $ 二叉树的结点数 $ \leq 1500$</p>
   </entry>
   <entry>
     <title type="text">哈希表</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/base/hashtable.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/base/hashtable.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/base/hashtable.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/base/hashtable.html"/>
     <updated>2026-05-05T16:19:55.000Z</updated>
     <summary type="html"><![CDATA[
 <p>哈希表的工作原理、冲突处理策略以及优缺点分析。</p>
@@ -24673,8 +24673,8 @@ $0 \leq $ 二叉树的结点数 $ \leq 1500$</p>
   </entry>
   <entry>
     <title type="text">携程笔试 - 0905</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/for-offer/xiecheng-0905.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/for-offer/xiecheng-0905.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/xiecheng-0905.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/xiecheng-0905.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -24910,8 +24910,8 @@ $0 \leq $ 二叉树的结点数 $ \leq 1500$</p>
   </entry>
   <entry>
     <title type="text">零钱兑换</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/coin-change.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/coin-change.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/coin-change.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/coin-change.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -25002,8 +25002,8 @@ $0 \leq $ 二叉树的结点数 $ \leq 1500$</p>
   </entry>
   <entry>
     <title type="text">牛客模考题</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/nowcoder-mock-exam.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/nowcoder-mock-exam.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/nowcoder-mock-exam.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/nowcoder-mock-exam.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -25417,8 +25417,8 @@ $0 \leq $ 二叉树的结点数 $ \leq 1500$</p>
   </entry>
   <entry>
     <title type="text">美团笔试 - 0831</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/for-offer/meituan-0831.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/for-offer/meituan-0831.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/meituan-0831.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/meituan-0831.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>24年秋招【技术】第四场</p>
@@ -25698,8 +25698,8 @@ $0 \leq $ 二叉树的结点数 $ \leq 1500$</p>
   </entry>
   <entry>
     <title type="text">完全平方数</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/perfect-squares.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/perfect-squares.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/perfect-squares.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/perfect-squares.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -25712,7 +25712,7 @@ $0 \leq $ 二叉树的结点数 $ \leq 1500$</p>
 <h2>思路一：记忆化搜索</h2>
 <p>把 <span v-pre class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo separator="true">,</mo><mn>4</mn><mo separator="true">,</mo><mn>9</mn><mo separator="true">,</mo><mn>16</mn><mo separator="true">,</mo><mi mathvariant="normal">.</mi><mi mathvariant="normal">.</mi><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">1,4,9,16,...</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">9</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">16</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">...</span></span></span></span> 这些完全平方数视作物品体积，物品价值都是 <span v-pre class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn></mrow><annotation encoding="application/x-tex">1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>。由于每个数（物品）选的次数没有限制，所以本题是一道标准的<strong>完全背包问题</strong>。</p>
 <blockquote>
-<p>完全背包模板：<a href="/computer/algorithm/templates/dynamic-programming.html#_12-%E5%AE%8C%E5%85%A8%E8%83%8C%E5%8C%85" target="_blank">完全背包</a></p>
+<p>完全背包模板：<a href="/ByteLighting/computer/algorithm/templates/dynamic-programming.html#_12-%E5%AE%8C%E5%85%A8%E8%83%8C%E5%8C%85" target="_blank">完全背包</a></p>
 </blockquote>
 <p>定义 <code>dfs(i, j)</code> 表示从前 <span v-pre class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> 个完全平方数中选一些数（可以重复选），满足元素和恰好等于 <span v-pre class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span></span></span></span>，最少要选的数字个数。</p>
 <p>考虑第 <span v-pre class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> 个完全平方数 <span v-pre class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>i</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">i^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal">i</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span> 选或不选：</p>
@@ -25847,8 +25847,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   </entry>
   <entry>
     <title type="text">打家劫舍</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/house-robber.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/house-robber.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/house-robber.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/house-robber.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -25927,8 +25927,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   </entry>
   <entry>
     <title type="text">合并K个升序链表</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/merge-k-sorted-lists.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/merge-k-sorted-lists.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/merge-k-sorted-lists.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/merge-k-sorted-lists.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -25992,8 +25992,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   </entry>
   <entry>
     <title type="text">排序链表</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/sort-list.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/sort-list.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/sort-list.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/sort-list.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -26005,7 +26005,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <h2>思路</h2>
 <p>题目要求时间空间复杂度分别为 <span v-pre class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mi>l</mi><mi>o</mi><mi>g</mi><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(nlogn)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="mord mathnormal">o</span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span> 和 <span v-pre class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord">1</span><span class="mclose">)</span></span></span></span>，自然想到二分，从而联想到归并排序。</p>
 <blockquote>
-<p>归并排序详情：<a href="/computer/algorithm/templates/basic-algorithms.html#_2-%E5%BD%92%E5%B9%B6%E6%8E%92%E5%BA%8F" target="_blank">归并排序</a></p>
+<p>归并排序详情：<a href="/ByteLighting/computer/algorithm/templates/basic-algorithms.html#_2-%E5%BD%92%E5%B9%B6%E6%8E%92%E5%BA%8F" target="_blank">归并排序</a></p>
 </blockquote>
 <p>使用快慢指针 <code>fast</code> 和 <code>slow</code>，找到中间结点后，先递归再合并。</p>
 <ol>
@@ -26075,8 +26075,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   </entry>
   <entry>
     <title type="text">K个一组翻转链表</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/reverse-nodes-in-k-group.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/reverse-nodes-in-k-group.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/reverse-nodes-in-k-group.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/reverse-nodes-in-k-group.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -26146,8 +26146,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   </entry>
   <entry>
     <title type="text">LRU 缓存</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/lru-cache.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/lru-cache.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/lru-cache.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/lru-cache.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -26265,8 +26265,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   </entry>
   <entry>
     <title type="text">随机链表的复制</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/copy-list-with-random-pointer.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/copy-list-with-random-pointer.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/copy-list-with-random-pointer.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/copy-list-with-random-pointer.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -26391,8 +26391,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   </entry>
   <entry>
     <title type="text">删除链表的倒数第N个节点</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/remove-nth-node-from-end.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/remove-nth-node-from-end.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/remove-nth-node-from-end.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/remove-nth-node-from-end.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -26448,8 +26448,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   </entry>
   <entry>
     <title type="text">Eureka 控制台详解</title>
-    <id>https://blog.bytelighting.cn/computer/backend/framework/spring/eureka-console.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/framework/spring/eureka-console.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/eureka-console.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/eureka-console.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>Eureka 控制台各区域参数详解，涵盖系统状态、自我保护机制、集群信息、已注册实例列表、通用信息、服务实例信息及租约记录。</p>
@@ -26534,8 +26534,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   </entry>
   <entry>
     <title type="text">两两交换链表中的节点</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/swap-nodes-in-pairs.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/swap-nodes-in-pairs.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/swap-nodes-in-pairs.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/swap-nodes-in-pairs.html"/>
     <updated>2026-05-05T16:19:55.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -26573,8 +26573,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   </entry>
   <entry>
     <title type="text">京东笔试 - 0824</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/for-offer/jd-0824.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/for-offer/jd-0824.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/jd-0824.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/jd-0824.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>JDS-2025届秋招-后端开发工程师-第3批</p>
@@ -26725,8 +26725,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   </entry>
   <entry>
     <title type="text">美团笔试 - 0824</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/for-offer/meituan-0824.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/for-offer/meituan-0824.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/meituan-0824.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/meituan-0824.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>24年秋招【技术】第三场</p>
@@ -26877,8 +26877,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   </entry>
   <entry>
     <title type="text">柠檬微趣笔试 - 0819</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/for-offer/ningmeng-0819.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/for-offer/ningmeng-0819.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/ningmeng-0819.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/for-offer/ningmeng-0819.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>服务器开发--随机抽题0819（Java）</p>
@@ -27319,8 +27319,8 @@ Dave 70 4</li>
   </entry>
   <entry>
     <title type="text">Eureka 源码 - 注册过程</title>
-    <id>https://blog.bytelighting.cn/computer/backend/framework/spring/eureka-source-register.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/framework/spring/eureka-source-register.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/eureka-source-register.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/eureka-source-register.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>Eureka Client 向 Server 注册的源码剖析，包括初始化配置、构造 EurekaClient（DiscoveryClient）、InstanceInfoReplicator 后台线程注册及 HTTP POST 请求发送流程。</p>
@@ -27467,8 +27467,8 @@ Dave 70 4</li>
   </entry>
   <entry>
     <title type="text">2024.10 期</title>
-    <id>https://blog.bytelighting.cn/program/reading/2024/2024.10.html</id>
-    <link href="https://blog.bytelighting.cn/program/reading/2024/2024.10.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2024/2024.10.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2024/2024.10.html"/>
     <updated>2026-05-09T09:55:07.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -27562,8 +27562,8 @@ Dave 70 4</li>
   </entry>
   <entry>
     <title type="text">用户中心（五）：注销与全局优化</title>
-    <id>https://blog.bytelighting.cn/computer/backend/project/user-center-5.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/project/user-center-5.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/project/user-center-5.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/project/user-center-5.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>用户中心笔记第五期 - 末</p>
@@ -27646,8 +27646,8 @@ Spring AOP：在调用方法前后进行额外的处理</p>
   </entry>
   <entry>
     <title type="text">两数相加</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/add-two-numbers.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/add-two-numbers.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/add-two-numbers.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/add-two-numbers.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -27703,8 +27703,8 @@ Spring AOP：在调用方法前后进行额外的处理</p>
   </entry>
   <entry>
     <title type="text">自建网盘兼图床</title>
-    <id>https://blog.bytelighting.cn/program/tools/self-hosted-cloud-storage.html</id>
-    <link href="https://blog.bytelighting.cn/program/tools/self-hosted-cloud-storage.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/tools/self-hosted-cloud-storage.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/tools/self-hosted-cloud-storage.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 <p>网盘 ByteCloud：<a href="https://cloud.bytelighting.cn" target="_blank" rel="noopener noreferrer">https://cloud.bytelighting.cn</a></p>
@@ -27762,7 +27762,7 @@ Spring AOP：在调用方法前后进行额外的处理</p>
 <figure><img src="https://cloud.bytelighting.cn/f/D7xFX/Cloud_6.png" alt tabindex="0" loading="lazy"><figcaption></figcaption></figure>
 <p>开启直链后的效果如下，任何一个文件都可以拥有一个外链，且<strong>不随文件位置的改变而变化，只与文件名有关</strong>。</p>
 <p>这样就实现了一个图床的效果。</p>
-<p>后面配合 <a href="/program/tools/self-hosted-cloud-storage.html#%E9%85%8D%E7%BD%AE-webdav" target="_blank">WebDAV</a>，在本地保存图片后，云端生成外链使用，并且图片如果有修改，只要文件名不变，外链也不用改。</p>
+<p>后面配合 <a href="/ByteLighting/program/tools/self-hosted-cloud-storage.html#%E9%85%8D%E7%BD%AE-webdav" target="_blank">WebDAV</a>，在本地保存图片后，云端生成外链使用，并且图片如果有修改，只要文件名不变，外链也不用改。</p>
 <figure><img src="https://cloud.bytelighting.cn/f/LBwTl/Cloud_7.png" alt tabindex="0" loading="lazy"><figcaption></figcaption></figure>
 <p>后面的配置自行设置即可。新添加一个存储策略时采用的是 <strong>向导模式编辑</strong>，后续可以通过 <strong>专家模式</strong> 进行更详细的配置。</p>
 <ol start="5">
@@ -27927,8 +27927,8 @@ Spring AOP：在调用方法前后进行额外的处理</p>
   </entry>
   <entry>
     <title type="text">布隆过滤器在项目中的使用</title>
-    <id>https://blog.bytelighting.cn/computer/backend/project/bloom-filter-usage.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/project/bloom-filter-usage.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/project/bloom-filter-usage.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/project/bloom-filter-usage.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>使用 <strong>布隆过滤器</strong> 快速判断某个元素是否在集合中出现了，可以用于解决 <strong>缓存穿透</strong> 的问题。</p>
@@ -27962,8 +27962,8 @@ Spring AOP：在调用方法前后进行额外的处理</p>
   </entry>
   <entry>
     <title type="text">用户中心（四）：前后端交互与页面开发</title>
-    <id>https://blog.bytelighting.cn/computer/backend/project/user-center-4.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/project/user-center-4.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/project/user-center-4.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/project/user-center-4.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>用户中心笔记第四期 - 终</p>
@@ -28510,8 +28510,8 @@ Spring AOP：在调用方法前后进行额外的处理</p>
   </entry>
   <entry>
     <title type="text">科学上网与本地代理</title>
-    <id>https://blog.bytelighting.cn/program/tools/vpn-proxy-setup.html</id>
-    <link href="https://blog.bytelighting.cn/program/tools/vpn-proxy-setup.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/tools/vpn-proxy-setup.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/tools/vpn-proxy-setup.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -28528,7 +28528,7 @@ Spring AOP：在调用方法前后进行额外的处理</p>
 </div>
 <ol>
 <li>
-<p>准备一台 <strong>海外服务器</strong>，假设名为 <code>服务器A</code>（IP 为 <code>123.123.123.123</code>），并设置安全组开放 <code>10123</code> 端口（开放端口很重要，同时也很危险，详见 <a href="/program/tools/vpn-proxy-setup.html#%E6%94%BE%E8%A1%8C%E7%AB%AF%E5%8F%A3%E7%9A%84%E6%AD%A5%E9%AA%A4" target="_blank">放行端口的步骤</a>）。</p>
+<p>准备一台 <strong>海外服务器</strong>，假设名为 <code>服务器A</code>（IP 为 <code>123.123.123.123</code>），并设置安全组开放 <code>10123</code> 端口（开放端口很重要，同时也很危险，详见 <a href="/ByteLighting/program/tools/vpn-proxy-setup.html#%E6%94%BE%E8%A1%8C%E7%AB%AF%E5%8F%A3%E7%9A%84%E6%AD%A5%E9%AA%A4" target="_blank">放行端口的步骤</a>）。</p>
 </li>
 <li>
 <p>然后在 <code>服务器A</code> 上搭建 <a href="https://github.com/233boy/v2ray" target="_blank" rel="noopener noreferrer">v2ray</a> 服务，跟着说明文档配置，并设置端口为 <code>10123</code>。如果步骤没问题，你将会获得一些配置参数和 v2ray 协议链接。</p>
@@ -28567,8 +28567,8 @@ Spring AOP：在调用方法前后进行额外的处理</p>
   </entry>
   <entry>
     <title type="text">电子书</title>
-    <id>https://blog.bytelighting.cn/program/books/ebooks.html</id>
-    <link href="https://blog.bytelighting.cn/program/books/ebooks.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/books/ebooks.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/books/ebooks.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <ul>
@@ -28592,8 +28592,8 @@ Spring AOP：在调用方法前后进行额外的处理</p>
   </entry>
   <entry>
     <title type="text">路径总和 III</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/path-sum-iii.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/path-sum-iii.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/path-sum-iii.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/path-sum-iii.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -28638,8 +28638,8 @@ Spring AOP：在调用方法前后进行额外的处理</p>
   </entry>
   <entry>
     <title type="text">二叉树中的最大路径和</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/binary-tree-max-path-sum.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/binary-tree-max-path-sum.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/binary-tree-max-path-sum.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/binary-tree-max-path-sum.html"/>
     <updated>2026-05-05T16:19:55.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -28660,8 +28660,8 @@ Spring AOP：在调用方法前后进行额外的处理</p>
   </entry>
   <entry>
     <title type="text">二叉树的最近公共祖先</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/lowest-common-ancestor.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/lowest-common-ancestor.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/lowest-common-ancestor.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/lowest-common-ancestor.html"/>
     <updated>2026-05-05T16:19:55.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -28698,8 +28698,8 @@ Spring AOP：在调用方法前后进行额外的处理</p>
   </entry>
   <entry>
     <title type="text">从前序与中序遍历序列构造二叉树</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/construct-binary-tree-from-preorder-and-inorder.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/construct-binary-tree-from-preorder-and-inorder.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/construct-binary-tree-from-preorder-and-inorder.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/construct-binary-tree-from-preorder-and-inorder.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -28807,8 +28807,8 @@ Spring AOP：在调用方法前后进行额外的处理</p>
   </entry>
   <entry>
     <title type="text">MySQL 基础知识</title>
-    <id>https://blog.bytelighting.cn/computer/backend/database/mysql-fundamentals.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/database/mysql-fundamentals.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/database/mysql-fundamentals.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/database/mysql-fundamentals.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>MySQL 基础知识全面梳理，涵盖 SQL 语法（DDL/DML/DQL）、多表设计与查询、事务、索引等核心内容。</p>
@@ -28854,8 +28854,8 @@ Spring AOP：在调用方法前后进行额外的处理</p>
   </entry>
   <entry>
     <title type="text">二叉树展开为链表</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/flatten-binary-tree-to-linked-list.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/flatten-binary-tree-to-linked-list.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/flatten-binary-tree-to-linked-list.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/flatten-binary-tree-to-linked-list.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -28924,8 +28924,8 @@ Spring AOP：在调用方法前后进行额外的处理</p>
   </entry>
   <entry>
     <title type="text">Shell 语法</title>
-    <id>https://blog.bytelighting.cn/computer/technology/operating-system/shell-syntax.html</id>
-    <link href="https://blog.bytelighting.cn/computer/technology/operating-system/shell-syntax.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/technology/operating-system/shell-syntax.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/technology/operating-system/shell-syntax.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>介绍 Linux Bash Shell 的基础语法，包括变量、数组、注释、默认参数等核心概念。</p>
@@ -29077,8 +29077,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">Java 基础知识</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/base/fundamentals.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/base/fundamentals.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/base/fundamentals.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/base/fundamentals.html"/>
     <updated>2026-05-05T16:19:55.000Z</updated>
     <summary type="html"><![CDATA[
 <p>Java 语法基础全面梳理，涵盖变量与数据类型、运算符、判断与循环、数组、字符串、函数、类与接口、常用容器、异常处理、注解与反射、多线程与锁。</p>
@@ -29105,8 +29105,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">二叉树的右视图</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/binary-tree-right-side-view.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/binary-tree-right-side-view.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/binary-tree-right-side-view.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/binary-tree-right-side-view.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -29170,8 +29170,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">二叉搜索树中第K小的元素</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/kth-smallest-element-in-bst.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/kth-smallest-element-in-bst.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/kth-smallest-element-in-bst.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/kth-smallest-element-in-bst.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -29246,8 +29246,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">验证二叉搜索树</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/validate-binary-search-tree.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/validate-binary-search-tree.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/validate-binary-search-tree.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/validate-binary-search-tree.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -29336,8 +29336,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">用户中心（三）：登录功能与用户管理</title>
-    <id>https://blog.bytelighting.cn/computer/backend/project/user-center-3.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/project/user-center-3.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/project/user-center-3.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/project/user-center-3.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>用户中心笔记第三期 - 下</p>
@@ -29692,8 +29692,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">用户中心（二）：数据库设计与注册逻辑</title>
-    <id>https://blog.bytelighting.cn/computer/backend/project/user-center-2.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/project/user-center-2.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/project/user-center-2.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/project/user-center-2.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>用户中心笔记第二期 - 中</p>
@@ -29730,8 +29730,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">用户中心（一）：需求分析与初始化</title>
-    <id>https://blog.bytelighting.cn/computer/backend/project/user-center-1.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/project/user-center-1.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/project/user-center-1.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/project/user-center-1.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>用户中心笔记第一期 - 上</p>
@@ -29867,8 +29867,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">二叉树的层序遍历</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/binary-tree-level-order.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/binary-tree-level-order.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/binary-tree-level-order.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/binary-tree-level-order.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -29910,8 +29910,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">DFS之迷宫问题</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/notes/dfs-maze-problems.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/notes/dfs-maze-problems.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/dfs-maze-problems.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/dfs-maze-problems.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>DFS 之迷宫问题：1.能否逃出迷宫，2.逃出迷宫的最短路径，3.缺口迷宫</p>
@@ -30142,8 +30142,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">DFS之岛屿问题</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/notes/dfs-island-problems.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/notes/dfs-island-problems.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/dfs-island-problems.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/dfs-island-problems.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>三种岛屿问题的 DFS 模板：1.岛屿数量，2.封闭岛屿的树木，3.岛屿的最大面积</p>
@@ -30334,8 +30334,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">A* 算法</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/notes/a-star-algorithm.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/notes/a-star-algorithm.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/a-star-algorithm.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/a-star-algorithm.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <h2>1. 介绍</h2>
@@ -30787,8 +30787,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">将有序数组转换为二叉搜索树</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/sorted-array-to-bst.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/sorted-array-to-bst.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/sorted-array-to-bst.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/sorted-array-to-bst.html"/>
     <updated>2026-05-05T16:19:55.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -30828,8 +30828,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">另一棵树的子树</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/subtree-of-another-tree.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/subtree-of-another-tree.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/subtree-of-another-tree.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/subtree-of-another-tree.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -30873,8 +30873,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">翻转二叉树</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/invert-binary-tree.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/invert-binary-tree.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/invert-binary-tree.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/invert-binary-tree.html"/>
     <updated>2026-05-05T16:19:55.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -30911,8 +30911,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">二叉树的直径</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/binary-tree-diameter.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/binary-tree-diameter.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/binary-tree-diameter.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/binary-tree-diameter.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -30954,8 +30954,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">对称二叉树</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/symmetric-tree.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/symmetric-tree.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/symmetric-tree.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/symmetric-tree.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -30999,8 +30999,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">Eureka 源码 - 启动过程</title>
-    <id>https://blog.bytelighting.cn/computer/backend/framework/spring/eureka-source-startup.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/framework/spring/eureka-source-startup.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/eureka-source-startup.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/eureka-source-startup.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>Eureka Server 启动过程的源码剖析，包括初始化环境、加载配置文件、构造实例信息管理器、初始化 eureka-client 及上下文等核心流程。</p>
@@ -31300,8 +31300,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">二叉树的最大深度</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/max-depth-of-binary-tree.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/max-depth-of-binary-tree.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/max-depth-of-binary-tree.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/max-depth-of-binary-tree.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -31354,8 +31354,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">实现 Trie（前缀树）</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/implement-trie.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/implement-trie.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/implement-trie.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/implement-trie.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -31456,8 +31456,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">课程表</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/course-schedule.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/course-schedule.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/course-schedule.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/course-schedule.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -31542,8 +31542,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">腐烂的橘子</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/rotting-oranges.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/rotting-oranges.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/rotting-oranges.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/rotting-oranges.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -31662,8 +31662,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">B站评论系统架构设计</title>
-    <id>https://blog.bytelighting.cn/architecture/system-design/comment/bilibili-comment-system.html</id>
-    <link href="https://blog.bytelighting.cn/architecture/system-design/comment/bilibili-comment-system.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/architecture/system-design/comment/bilibili-comment-system.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/architecture/system-design/comment/bilibili-comment-system.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>转载自哔哩哔哩技术团队，详解 B 站评论系统的架构演进，涵盖基础功能模块、分层架构设计、存储与缓存设计、可用性与安全性设计、热评排序策略等。</p>
@@ -31832,8 +31832,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">评论系统存储和可用性设计</title>
-    <id>https://blog.bytelighting.cn/architecture/system-design/comment/comment-system-storage.html</id>
-    <link href="https://blog.bytelighting.cn/architecture/system-design/comment/comment-system-storage.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/architecture/system-design/comment/comment-system-storage.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/architecture/system-design/comment/comment-system-storage.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -31922,8 +31922,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">评论系统功能和架构设计</title>
-    <id>https://blog.bytelighting.cn/architecture/system-design/comment/comment-system-design.html</id>
-    <link href="https://blog.bytelighting.cn/architecture/system-design/comment/comment-system-design.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/architecture/system-design/comment/comment-system-design.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/architecture/system-design/comment/comment-system-design.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -32007,8 +32007,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">岛屿数量</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/number-of-islands.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/number-of-islands.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/number-of-islands.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/number-of-islands.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -32165,8 +32165,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">Java 常用 API</title>
-    <id>https://blog.bytelighting.cn/computer/backend/java/base/common-api.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/java/base/common-api.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/java/base/common-api.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/java/base/common-api.html"/>
     <updated>2026-05-05T16:19:55.000Z</updated>
     <summary type="html"><![CDATA[
 <p>整理 java 刷题过程中常用 API</p>
@@ -32189,8 +32189,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">最长公共子序列</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/longest-common-subsequence.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/longest-common-subsequence.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/longest-common-subsequence.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/longest-common-subsequence.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -32239,8 +32239,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">搜索</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/notes/search-algorithms.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/notes/search-algorithms.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/search-algorithms.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/search-algorithms.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>收录 BFS 与 DFS 的经典例题，包括走迷宫、八数码、全球变暖、排列数字等。</p>
@@ -32491,8 +32491,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">前缀和相关题型</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/notes/prefix-sum-problems.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/notes/prefix-sum-problems.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/prefix-sum-problems.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/prefix-sum-problems.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>通过三道经典例题（K倍区间、截断数组、激光炸弹）讲解一维与二维前缀和的应用技巧。</p>
@@ -32708,8 +32708,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">递归相关题型</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/notes/recursion-problems.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/notes/recursion-problems.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/recursion-problems.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/recursion-problems.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>通过五道经典例题讲解递归与回溯：指数型枚举、排列型枚举、组合型枚举、小猫爬山、带分数。</p>
@@ -33102,8 +33102,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">并查集</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/notes/union-find.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/notes/union-find.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/union-find.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/union-find.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <h2>简介</h2>
@@ -33358,8 +33358,8 @@ AC Terminal 中的命令行可以看成是一个&quot;<strong>shell脚本在逐�
   </entry>
   <entry>
     <title type="text">一些经验和技巧</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/notes/tips-and-tricks.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/notes/tips-and-tricks.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/tips-and-tricks.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/tips-and-tricks.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>总结竞赛和刷题过程中常用的 C++ 经验技巧，包括 vector、string、lambda 表达式、tuple 等常见用法。</p>
@@ -33654,8 +33654,8 @@ body是函数体</p>
   </entry>
   <entry>
     <title type="text">二叉树的中序遍历</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/binary-tree-inorder.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/binary-tree-inorder.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/binary-tree-inorder.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/binary-tree-inorder.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -33682,8 +33682,8 @@ body是函数体</p>
   </entry>
   <entry>
     <title type="text">相关插件</title>
-    <id>https://blog.bytelighting.cn/program/sundry/vuepress-plugins.html</id>
-    <link href="https://blog.bytelighting.cn/program/sundry/vuepress-plugins.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/program/sundry/vuepress-plugins.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/program/sundry/vuepress-plugins.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -33706,8 +33706,8 @@ body是函数体</p>
   </entry>
   <entry>
     <title type="text">滑动窗口最大值</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/sliding-window-maximum.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/leetcode/hot%20100/sliding-window-maximum.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/sliding-window-maximum.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot%20100/sliding-window-maximum.html"/>
     <updated>2026-05-09T12:34:09.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
@@ -33749,8 +33749,8 @@ body是函数体</p>
   </entry>
   <entry>
     <title type="text">SpringBoot 整合 MinIO</title>
-    <id>https://blog.bytelighting.cn/computer/backend/framework/middleware/springboot-minio-integration.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/framework/middleware/springboot-minio-integration.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/middleware/springboot-minio-integration.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/middleware/springboot-minio-integration.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>通过 SpringBoot 集成 MinIO Java SDK，实现对象存储的 Bucket 和 Object 操作，包括依赖引入、配置、MinioClient 注册及常用 API 示例。</p>
@@ -33955,8 +33955,8 @@ body是函数体</p>
   </entry>
   <entry>
     <title type="text">MinIO 安装与部署</title>
-    <id>https://blog.bytelighting.cn/computer/backend/framework/middleware/minio-deployment.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/framework/middleware/minio-deployment.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/middleware/minio-deployment.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/middleware/minio-deployment.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>详细介绍 MinIO 在 Linux、Docker、Windows 环境下的安装启动方法及 Windows 后台服务注册。</p>
@@ -34079,8 +34079,8 @@ body是函数体</p>
   </entry>
   <entry>
     <title type="text">MinIO 概述</title>
-    <id>https://blog.bytelighting.cn/computer/backend/framework/middleware/minio-overview.html</id>
-    <link href="https://blog.bytelighting.cn/computer/backend/framework/middleware/minio-overview.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/middleware/minio-overview.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/middleware/minio-overview.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>MinIO 是一个高性能的分布式对象存储系统，兼容亚马逊 S3 云存储服务接口。本文介绍对象存储概念、MinIO 特点、存储机制及纠删码原理。</p>
@@ -34166,8 +34166,8 @@ Minio 的存储机制使用纠删码（Erasure Code）和校验和（CheckSum）
   </entry>
   <entry>
     <title type="text">贪心</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/templates/greedy.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/templates/greedy.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/templates/greedy.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/templates/greedy.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>涵盖区间选点、最大不相交区间、区间分组、区间覆盖、区间合并等经典贪心算法模板。</p>
@@ -34421,8 +34421,8 @@ Minio 的存储机制使用纠删码（Erasure Code）和校验和（CheckSum）
   </entry>
   <entry>
     <title type="text">搜索与图论</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/templates/search-and-graph.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/templates/search-and-graph.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/templates/search-and-graph.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/templates/search-and-graph.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>涵盖树与图的存储与遍历、拓扑排序、最短路问题（Dijkstra/Bellman-Ford/SPFA/Floyd）、最小生成树（Prim/Kruskal）、二分图（染色法/匈牙利算法）等模板。</p>
@@ -34510,8 +34510,8 @@ Minio 的存储机制使用纠删码（Erasure Code）和校验和（CheckSum）
   </entry>
   <entry>
     <title type="text">数学知识</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/templates/math.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/templates/math.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/templates/math.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/templates/math.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>涵盖质数、约数、欧拉函数、快速幂、扩展欧几里得、中国剩余定理、高斯消元、组合数、容斥原理、博弈论等数学算法模板。</p>
@@ -34716,8 +34716,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   </entry>
   <entry>
     <title type="text">数据结构</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/templates/data-structures.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/templates/data-structures.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/templates/data-structures.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/templates/data-structures.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>涵盖链表、栈、队列、KMP、Trie树、并查集、堆、哈希表、STL 以及常用库函数等数据结构模板。</p>
@@ -34803,8 +34803,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   </entry>
   <entry>
     <title type="text">动态规划</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/templates/dynamic-programming.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/templates/dynamic-programming.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/templates/dynamic-programming.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/templates/dynamic-programming.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>涵盖背包问题、线性DP、区间DP、计数类DP、数位统计DP、状态压缩DP、树形DP 等动态规划模板。</p>
@@ -34869,8 +34869,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   </entry>
   <entry>
     <title type="text">基础算法</title>
-    <id>https://blog.bytelighting.cn/computer/algorithm/templates/basic-algorithms.html</id>
-    <link href="https://blog.bytelighting.cn/computer/algorithm/templates/basic-algorithms.html"/>
+    <id>https://blog.bytelighting.cn/ByteLighting/computer/algorithm/templates/basic-algorithms.html</id>
+    <link href="https://blog.bytelighting.cn/ByteLighting/computer/algorithm/templates/basic-algorithms.html"/>
     <updated>2026-05-05T14:52:11.000Z</updated>
     <summary type="html"><![CDATA[
 <p>涵盖快速排序、归并排序、二分、高精度、前缀和与差分、位运算、双指针、离散化、区间合并等基础算法模板。</p>

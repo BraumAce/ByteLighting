@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/06-final-keyword.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/06-final-keyword.md
 ---
 # 你真的了解 final 吗
 

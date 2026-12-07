@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/notes/recursion-problems.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/recursion-problems.md
 ---
 # 递归相关题型
 

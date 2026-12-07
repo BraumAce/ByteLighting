@@ -1,5 +1,5 @@
 ---
-url: 'https://blog.bytelighting.cn/program/sundry/career-to-wealth.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/sundry/career-to-wealth.md'
 ---
 # 职场人如何积累财富
 

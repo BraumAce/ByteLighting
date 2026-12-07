@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/project/bloom-filter-usage.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/project/bloom-filter-usage.md
 ---
 # 布隆过滤器在项目中的使用
 

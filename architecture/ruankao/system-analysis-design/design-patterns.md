@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/ruankao/system-analysis-design/design-patterns.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/system-analysis-design/design-patterns.md
 ---
 # 设计模式
 

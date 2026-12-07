@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/notes/prefix-sum-problems.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/prefix-sum-problems.md
 ---
 # 前缀和相关题型
 

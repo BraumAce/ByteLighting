@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/program/sundry/stringutils-isempty-isblank.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/program/sundry/stringutils-isempty-isblank.md
 ---
 # StringUtils 中的 isEmpty 与 isBlank
 

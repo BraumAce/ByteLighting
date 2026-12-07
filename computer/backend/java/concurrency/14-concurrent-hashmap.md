@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/14-concurrent-hashmap.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/14-concurrent-hashmap.md
 ---
 # 并发容器之 ConcurrentHashMap
 

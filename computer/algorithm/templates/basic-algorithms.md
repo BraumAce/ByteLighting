@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/templates/basic-algorithms.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/templates/basic-algorithms.md
 ---
 # 基础算法
 

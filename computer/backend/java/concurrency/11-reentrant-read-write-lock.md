@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/11-reentrant-read-write-lock.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/11-reentrant-read-write-lock.md
 ---
 # 深入理解读写锁 ReentrantReadWriteLock
 

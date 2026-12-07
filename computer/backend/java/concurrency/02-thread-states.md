@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/02-thread-states.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/02-thread-states.md
 ---
 # 线程状态及其属性
 

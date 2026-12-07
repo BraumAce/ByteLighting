@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/system-design/pattern/design-patterns-ai-era.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/system-design/pattern/design-patterns-ai-era.md
 ---
 # 设计模式已死？—— AI 时代设计模式的永恒价值
 

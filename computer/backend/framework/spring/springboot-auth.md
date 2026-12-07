@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/framework/spring/springboot-auth.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/springboot-auth.md
 ---
 # 登录认证
 

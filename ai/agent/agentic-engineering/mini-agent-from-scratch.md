@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/ai/agent/agentic-engineering/mini-agent-from-scratch.md
+  https://blog.bytelighting.cn/ByteLighting/ai/agent/agentic-engineering/mini-agent-from-scratch.md
 ---
 框架封装得越好，原理就藏得越深。本文用纯 Java + OkHttp + Jackson 从零写一个约 300 行的 Mini Agent，把 LLM 调用、Tool Calling、ReAct 循环、上下文管理几个核心机制裸写一遍。读完再回头看 Spring AI、LangChain4j 的源码或任何一篇 Agent 论文，会顺畅许多。
 

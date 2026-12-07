@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/25-countdown-latch-cyclic-barrier.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/25-countdown-latch-cyclic-barrier.md
 ---
 # Java并发工具类 - CountDownLatch，CyclicBarrier
 

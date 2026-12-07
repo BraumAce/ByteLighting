@@ -1,5 +1,5 @@
 ---
-url: 'https://blog.bytelighting.cn/program/sundry/vuepress-plugins.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/sundry/vuepress-plugins.md'
 ---
 # 相关插件
 

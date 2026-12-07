@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/program/tools/self-hosted-cloud-storage.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/program/tools/self-hosted-cloud-storage.md
 ---
 # 自建网盘兼图床
 

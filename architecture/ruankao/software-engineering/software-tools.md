@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/ruankao/software-engineering/software-tools.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/software-engineering/software-tools.md
 ---
 # 软件系统环境与工具
 

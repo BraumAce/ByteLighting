@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/system-design/comment/bilibili-comment-system.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/system-design/comment/bilibili-comment-system.md
 ---
 # B站评论系统架构设计
 

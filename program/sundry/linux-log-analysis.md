@@ -1,5 +1,5 @@
 ---
-url: 'https://blog.bytelighting.cn/program/sundry/linux-log-analysis.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/sundry/linux-log-analysis.md'
 ---
 # 如何使用 Linux 下的日志分析工具
 

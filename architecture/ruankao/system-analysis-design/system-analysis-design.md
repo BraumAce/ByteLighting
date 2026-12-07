@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/ruankao/system-analysis-design/system-analysis-design.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/system-analysis-design/system-analysis-design.md
 ---
 # 系统分析与设计
 

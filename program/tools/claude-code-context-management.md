@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/program/tools/claude-code-context-management.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/program/tools/claude-code-context-management.md
 ---
 # Claude Code 上下文管理实战笔记：9 条高效使用策略
 

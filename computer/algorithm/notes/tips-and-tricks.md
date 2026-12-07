@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/notes/tips-and-tricks.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/tips-and-tricks.md
 ---
 # 一些经验和技巧
 

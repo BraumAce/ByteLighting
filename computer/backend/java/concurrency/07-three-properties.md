@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/07-three-properties.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/07-three-properties.md
 ---
 # 三大性质总结：原子性、可见性、有序性
 

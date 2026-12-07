@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/java/base/common-api.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/base/common-api.md
 ---
 # 常用API
 

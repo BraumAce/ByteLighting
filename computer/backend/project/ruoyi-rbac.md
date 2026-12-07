@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/project/ruoyi-rbac.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/project/ruoyi-rbac.md
 ---
 # RBAC 权限控制
 

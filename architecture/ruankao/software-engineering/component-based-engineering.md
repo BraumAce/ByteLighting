@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/ruankao/software-engineering/component-based-engineering.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/software-engineering/component-based-engineering.md
 ---
 # 基于构件的软件工程（CBSE）
 

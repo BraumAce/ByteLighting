@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/18-threadlocal-memory-leak.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/18-threadlocal-memory-leak.md
 ---
 # 从源码深入详解 ThreadLocal 内存泄漏问题
 

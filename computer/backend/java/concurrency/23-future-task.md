@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/23-future-task.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/23-future-task.md
 ---
 # FutureTask 基本操作总结
 

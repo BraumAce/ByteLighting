@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/templates/search-and-graph.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/templates/search-and-graph.md
 ---
 # 搜索与图论
 

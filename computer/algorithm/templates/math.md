@@ -1,5 +1,5 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/templates/math.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/computer/algorithm/templates/math.md'
 ---
 # 数学知识
 

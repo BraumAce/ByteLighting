@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/framework/spring/springboot-web-intro.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/springboot-web-intro.md
 ---
 # Web 入门
 

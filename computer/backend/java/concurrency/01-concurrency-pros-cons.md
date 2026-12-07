@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/01-concurrency-pros-cons.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/01-concurrency-pros-cons.md
 ---
 # 并发的优缺点
 

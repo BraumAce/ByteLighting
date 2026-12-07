@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/13-lock-support.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/13-lock-support.md
 ---
 # LockSupport 工具
 

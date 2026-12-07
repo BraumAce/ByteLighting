@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/ai/agentic/rag/vector-drift-governance.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/ai/agentic/rag/vector-drift-governance.md
 ---
 一个上线半年的企业知识库 RAG，没人改过代码，向量库的容量曲线平稳上升，延迟、QPS、成功率三条监控曲线都健康。但客服开始抱怨：「问不到东西了」、「以前能查到的现在排在第三页」、「问 2024 年的政策结果给我推了 2022 年的版本」。
 

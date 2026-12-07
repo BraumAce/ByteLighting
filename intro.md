@@ -1,5 +1,5 @@
 ---
-url: 'https://blog.bytelighting.cn/intro.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/intro.md'
 ---
 ## 履历与经历 Experience
 

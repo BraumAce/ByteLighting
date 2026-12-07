@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/notes/dfs-island-problems.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/notes/dfs-island-problems.md
 ---
 # DFS之岛屿问题
 

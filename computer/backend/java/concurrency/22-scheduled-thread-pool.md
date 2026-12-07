@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/22-scheduled-thread-pool.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/22-scheduled-thread-pool.md
 ---
 # 线程池之 ScheduledThreadPoolExecutor
 

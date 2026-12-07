@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/20-array-linked-blocking-queue.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/20-array-linked-blocking-queue.md
 ---
 # 并发容器之 ArrayBlockingQueue 和 LinkedBlockingQueue 实现原理详解
 

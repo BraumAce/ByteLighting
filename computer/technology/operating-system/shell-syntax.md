@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/technology/operating-system/shell-syntax.md
+  https://blog.bytelighting.cn/ByteLighting/computer/technology/operating-system/shell-syntax.md
 ---
 # Shell 语法
 

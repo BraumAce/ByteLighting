@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/framework/middleware/springboot-minio-integration.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/middleware/springboot-minio-integration.md
 ---
 # SpringBoot 整合 MinIO
 

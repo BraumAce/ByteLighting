@@ -1,4 +1,4 @@
 User-agent:*
 Disallow:
 
-Sitemap: https://blog.bytelighting.cn/sitemap.xml
+Sitemap: https://blog.bytelighting.cn/ByteLighting/sitemap.xml

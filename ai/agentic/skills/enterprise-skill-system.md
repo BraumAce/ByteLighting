@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/ai/agentic/skills/enterprise-skill-system.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/ai/agentic/skills/enterprise-skill-system.md
 ---
 # 企业级 AI Skill 体系
 

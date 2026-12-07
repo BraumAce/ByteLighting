@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/algorithm/templates/data-structures.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/templates/data-structures.md
 ---
 # 数据结构
 

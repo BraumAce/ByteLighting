@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/technology/big-data/intro-to-big-data.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/technology/big-data/intro-to-big-data.md
 ---
 # 初识大数据
 

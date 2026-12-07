@@ -1,5 +1,5 @@
 ---
-url: 'https://blog.bytelighting.cn/program/books/ebooks.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/books/ebooks.md'
 ---
 # 电子书
 

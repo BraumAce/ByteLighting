@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/leetcode/hot
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/leetcode/hot
   100/construct-binary-tree-from-preorder-and-inorder.md
 ---
 # 从前序与中序遍历序列构造二叉树

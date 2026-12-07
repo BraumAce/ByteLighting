@@ -1,5 +1,5 @@
 ---
-url: 'https://blog.bytelighting.cn/ai/agentic/skills/agent-skills.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/ai/agentic/skills/agent-skills.md'
 ---
 # Agent Skills
 

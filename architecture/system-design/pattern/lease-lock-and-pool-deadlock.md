@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/system-design/pattern/lease-lock-and-pool-deadlock.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/system-design/pattern/lease-lock-and-pool-deadlock.md
 ---
 一套基于 Spring Boot 与 PostgreSQL 的多节点后端服务，曾接连经历两次症状几乎一致的线上故障：全站接口突然持续返回 `503`，WebSocket 长连接批量断开，且流量回落后系统无法自愈，只能靠重启进程恢复。
 

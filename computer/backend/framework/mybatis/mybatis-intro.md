@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/framework/mybatis/mybatis-intro.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/mybatis/mybatis-intro.md
 ---
 # MyBatis 入门导航
 

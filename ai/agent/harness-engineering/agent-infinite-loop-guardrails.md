@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/ai/agent/harness-engineering/agent-infinite-loop-guardrails.md
+  https://blog.bytelighting.cn/ByteLighting/ai/agent/harness-engineering/agent-infinite-loop-guardrails.md
 ---
 一个 agent 卡进死循环时，症状很单调：模型带着同样的参数反复调用同一个失败的工具，直到跑满迭代上限或者账单告警。根因不在模型，而在循环本身——没有任何一层代码在数「这是第几次尝试」，而每一轮重试又会把整段对话重新发一遍，成本随轮数滚雪球。
 

@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/24-atomic-classes.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/24-atomic-classes.md
 ---
 # atomic 包中的原子操作类总结
 

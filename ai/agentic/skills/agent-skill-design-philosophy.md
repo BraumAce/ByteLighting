@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/ai/agentic/skills/agent-skill-design-philosophy.md
+  https://blog.bytelighting.cn/ByteLighting/ai/agentic/skills/agent-skill-design-philosophy.md
 ---
 # Agent Skill 设计哲学：从联网场景到通用设计方法论
 

@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/ruankao/system-architect-design/software-system-architecture.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/system-architect-design/software-system-architecture.md
 ---
 # 软件系统架构
 

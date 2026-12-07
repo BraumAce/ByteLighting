@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/framework/spring/eureka-source-startup.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/eureka-source-startup.md
 ---
 # Eureka 源码 - 启动过程
 

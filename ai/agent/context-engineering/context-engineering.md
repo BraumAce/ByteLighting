@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/ai/agent/context-engineering/context-engineering.md
+  https://blog.bytelighting.cn/ByteLighting/ai/agent/context-engineering/context-engineering.md
 ---
 # 上下文工程 —— 解锁大模型真正潜力的关键
 

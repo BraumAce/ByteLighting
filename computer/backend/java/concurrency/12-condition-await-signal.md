@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/12-condition-await-signal.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/12-condition-await-signal.md
 ---
 # 详解 Condition 的 await 和 signal 等待通知机制
 

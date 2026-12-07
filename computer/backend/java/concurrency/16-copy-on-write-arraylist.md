@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/16-copy-on-write-arraylist.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/16-copy-on-write-arraylist.md
 ---
 # 并发容器之 CopyOnWriteArrayList
 

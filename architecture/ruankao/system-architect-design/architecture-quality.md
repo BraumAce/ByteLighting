@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/ruankao/system-architect-design/architecture-quality.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/system-architect-design/architecture-quality.md
 ---
 # 架构质量属性与评估
 

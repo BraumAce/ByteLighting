@@ -1,5 +1,5 @@
 ---
-url: 'https://blog.bytelighting.cn/program/tools/ai-toolset.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/program/tools/ai-toolset.md'
 ---
 # AI 工具集
 

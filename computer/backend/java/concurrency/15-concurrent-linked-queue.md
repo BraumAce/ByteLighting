@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/java/concurrency/15-concurrent-linked-queue.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/java/concurrency/15-concurrent-linked-queue.md
 ---
 # 并发容器之 ConcurrentLinkedQueue
 

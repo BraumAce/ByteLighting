@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/ruankao/software-engineering/software-engineering.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/ruankao/software-engineering/software-engineering.md
 ---
 # 软件工程
 

@@ -1,5 +1,5 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/java/base/lambda.md'
+url: 'https://blog.bytelighting.cn/ByteLighting/computer/backend/java/base/lambda.md'
 ---
 # Java 之 Lambda 表达式
 

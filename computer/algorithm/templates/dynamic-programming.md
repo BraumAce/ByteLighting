@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/algorithm/templates/dynamic-programming.md
+  https://blog.bytelighting.cn/ByteLighting/computer/algorithm/templates/dynamic-programming.md
 ---
 # 动态规划
 

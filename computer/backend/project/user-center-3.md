@@ -1,5 +1,6 @@
 ---
-url: 'https://blog.bytelighting.cn/computer/backend/project/user-center-3.md'
+url: >-
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/project/user-center-3.md
 ---
 # 第三期 - 下
 

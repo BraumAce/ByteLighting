@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/architecture/system-design/comment/comment-system-design.md
+  https://blog.bytelighting.cn/ByteLighting/architecture/system-design/comment/comment-system-design.md
 ---
 # 评论系统功能和架构设计
 

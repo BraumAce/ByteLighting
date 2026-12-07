@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/framework/mybatis/mybatis-plus-wrapper.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/mybatis/mybatis-plus-wrapper.md
 ---
 # MyBatis-Plus Wrapper 条件构造器
 

@@ -1,6 +1,6 @@
 ---
 url: >-
-  https://blog.bytelighting.cn/computer/backend/framework/spring/spring-ioc-deep-dive.md
+  https://blog.bytelighting.cn/ByteLighting/computer/backend/framework/spring/spring-ioc-deep-dive.md
 ---
 # 深入理解 IoC
 
