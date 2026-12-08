@@ -34,6 +34,7 @@
 - [评论系统功能和架构设计](https://blog.bytelighting.cn/ByteLighting/architecture/system-design/comment/comment-system-design.md)
 - [评论系统存储和可用性设计](https://blog.bytelighting.cn/ByteLighting/architecture/system-design/comment/comment-system-storage.md)
 - [设计模式已死？—— AI 时代设计模式的永恒价值](https://blog.bytelighting.cn/ByteLighting/architecture/system-design/pattern/design-patterns-ai-era.md)
+- [从一次线上 504 聊聊高并发接口设计](https://blog.bytelighting.cn/ByteLighting/architecture/system-design/pattern/fanout-oom-and-single-flight.md)
 - [从连接池自死锁到行锁互斥：两次全站 503 背后的并发设计复盘](https://blog.bytelighting.cn/ByteLighting/architecture/system-design/pattern/lease-lock-and-pool-deadlock.md)
 - [SOFA 架构模式](https://blog.bytelighting.cn/ByteLighting/architecture/system-design/pattern/sofa-architecture-pattern.md)
 - [算法](https://blog.bytelighting.cn/ByteLighting/computer/algorithm/index.md)
