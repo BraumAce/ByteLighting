@@ -6,8 +6,8 @@
     <link>https://blog.bytelighting.cn/ByteLighting/</link>
     <description>ByteLighting - 个人技术博客</description>
     <language>zh-CN</language>
-    <pubDate>Tue, 08 Dec 2026 09:06:52 GMT</pubDate>
-    <lastBuildDate>Tue, 08 Dec 2026 09:06:52 GMT</lastBuildDate>
+    <pubDate>Sun, 13 Dec 2026 16:01:54 GMT</pubDate>
+    <lastBuildDate>Sun, 13 Dec 2026 16:01:54 GMT</lastBuildDate>
     <generator>@vuepress/plugin-feed</generator>
     <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
     <image>
@@ -211,17 +211,57 @@
       <source url="https://blog.bytelighting.cn/ByteLighting/rss.xml">2026.12 期</source>
       <description>2026.12 期
 
+12.9
+
+
+
+
+
+
+
+
+
+
+
+12.7
+
+
+
+12.5
+
+
+
 12.3
 
 
 从0到1，打造Agent记忆系统：胡睿（腾讯云开发者）——以 hur-memory 为例，模型从对话中提取候选记忆，由用户确认哪些可以写入或删除；新会话只加载记忆索引，需要时再读正文。
 
 
-如何为 RCA Agent 构建高质量评测集？——来自真实故障的实践与取舍：阿里技术——保存故障发生时能看到的证据，让 Agen...</description>
+如何为 RCA Agent 构建高质量评测集？——来自真实故障的...</description>
       <category>文章</category>
       <pubDate>Tue, 01 Dec 2026 14:41:31 GMT</pubDate>
       <content:encoded><![CDATA[
 <!-- more -->
+<h2>12.9</h2>
+<ul>
+<li>
+<p><a href="https://mp.weixin.qq.com/s/uccMNc6_I3JRCNsUdRzECA" target="_blank" rel="noopener noreferrer"></a></p>
+</li>
+<li>
+<p><a href="https://mp.weixin.qq.com/s/53UuNS6b6Jo7UuQj02rECg" target="_blank" rel="noopener noreferrer"></a></p>
+</li>
+<li>
+<p><a href="https://mp.weixin.qq.com/s/cfcf6ePXRL4fzFehRnDTSA" target="_blank" rel="noopener noreferrer"></a></p>
+</li>
+</ul>
+<h2>12.7</h2>
+<ul>
+<li><a href="https://mp.weixin.qq.com/s/IWC3DLw-g7UGRErPFYb3IA" target="_blank" rel="noopener noreferrer"></a></li>
+</ul>
+<h2>12.5</h2>
+<ul>
+<li><a href="https://mp.weixin.qq.com/s/IhRrP5xphLfeWHL8QqxGvg" target="_blank" rel="noopener noreferrer"></a></li>
+</ul>
 <h2>12.3</h2>
 <ul>
 <li>
