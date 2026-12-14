@@ -6,8 +6,8 @@
     <link>https://blog.bytelighting.cn/ByteLighting/</link>
     <description>ByteLighting - 个人技术博客</description>
     <language>zh-CN</language>
-    <pubDate>Sun, 13 Dec 2026 16:01:54 GMT</pubDate>
-    <lastBuildDate>Sun, 13 Dec 2026 16:01:54 GMT</lastBuildDate>
+    <pubDate>Mon, 14 Dec 2026 13:04:59 GMT</pubDate>
+    <lastBuildDate>Mon, 14 Dec 2026 13:04:59 GMT</lastBuildDate>
     <generator>@vuepress/plugin-feed</generator>
     <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
     <image>
@@ -15,8 +15,8 @@
       <url>https://blog.bytelighting.cn/ByteLighting/logo.png</url>
       <link>https://blog.bytelighting.cn/ByteLighting/</link>
     </image>
-    <category>系统设计</category>
     <category>Agent Harness</category>
+    <category>系统设计</category>
     <category>文章</category>
     <category>杂项</category>
     <category>MCP</category>
@@ -48,6 +48,31 @@
     <category>模板</category>
     <category>贪心</category>
     <category>数学</category>
+    <item>
+      <title>Antigravity Swarm 五层多智能体架构的设计原理与权衡</title>
+      <link>https://blog.bytelighting.cn/ByteLighting/ai/agent/harness-engineering/antigravity-swarm-five-layer-architecture.html</link>
+      <guid>https://blog.bytelighting.cn/ByteLighting/ai/agent/harness-engineering/antigravity-swarm-five-layer-architecture.html</guid>
+      <source url="https://blog.bytelighting.cn/ByteLighting/rss.xml">Antigravity Swarm 五层多智能体架构的设计原理与权衡</source>
+      <description>同一套模型权重，不做任何微调，仅将极简的单智能体框架（mini-SWE）换成平台原生框架（Provider harness），Gemini 4 Neon 在跨仓库重构基准 SWE-sweep 上的得分便从 12.8% 升至 39.0%。当单模型能力触及边际瓶颈后，决定软件工程上限的往往不再是参数规模，而是外围 Harness（运行框架与编排系统）的工程质量。</description>
+      <category>Agent Harness</category>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
+      <content:encoded><![CDATA[<p>同一套模型权重，不做任何微调，仅将极简的单智能体框架（<code>mini-SWE</code>）换成平台原生框架（<code>Provider harness</code>），Gemini 4 Neon 在跨仓库重构基准 <code>SWE-sweep</code> 上的得分便从 12.8% 升至 39.0%。当单模型能力触及边际瓶颈后，决定软件工程上限的往往不再是参数规模，而是外围 <strong>Harness</strong>（运行框架与编排系统）的工程质量。</p>
+<p>但多智能体并非拆得越细越强。斯坦福与 SAP Labs 联合发布的 <a href="https://arxiv.org/abs/2601.13295" target="_blank" rel="noopener noreferrer">CooperBench</a> 表明，两个智能体协同修改重叠代码时，整体成功率反而相对单智能体下降约 30%；Google 与 MIT 的规模化实验 <a href="https://arxiv.org/abs/2512.08296" target="_blank" rel="noopener noreferrer">Towards a Science of Scaling Agent Systems</a> 也指出，在强顺序依赖的规划任务上拆成多智能体，得分相对单智能体会下降 39% 至 70%。为了把多智能体协作拉回正收益区间，Google Antigravity 在 <code>/swarm</code> 与 <code>Orchestrator</code> 中搭建了一套分为 <strong>指挥、通信、执行、验收、保障</strong> 五层的确定性约束架构。</p>
+<!-- more -->
+<h2>1. 第一性原理：多智能体为什么会越拆越差</h2>
+<p>把单个 Agent 拆成多个并行 Agent 时，收益来自 <strong>任务可并行</strong> 与 <strong>上下文隔离</strong>，但系统同时会引入四类结构性损耗：</p>
+<ul>
+<li><strong>上下文滚雪球</strong>：子智能体把海量检索日志和报错栈直接塞回主会话，几轮对话就撑爆主窗口，推理质量随轮数急剧衰减（单循环的成本平方级膨胀见 <a href="/ByteLighting/ai/agent/harness-engineering/agent-infinite-loop-guardrails.html" target="_blank">Agent 死循环的成因与四层防护</a>）。</li>
+<li><strong>写入覆盖与协调诅咒</strong>：多个 Agent 在同一工作目录里改相互耦合的文件时，A 刚修完接口签名，B 紧接着按旧签名覆写调用方。<a href="https://arxiv.org/abs/2601.13295" target="_blank" rel="noopener noreferrer">CooperBench</a> 在 12 个开源库、600 余个真实任务中将其归结为三类败因：通信堵塞、承诺偏离与预期错位。</li>
+<li><strong>同上下文自评盲区</strong>：让写代码的模型在原会话里自查，既受限于先前的错误假设，也存在模型自评偏袒。</li>
+<li><strong>异步交接掉棒</strong>：多 Agent 靠消息异步触发时，只要某一步漏写下游成员的 <code>@mention</code>，整条工作流就会陷入静默停滞。</li>
+</ul>
+<p>针对这四类根因，Antigravity Swarm 将集群架构拆为五个分工明确的层级，分别负责调度决策、异步通信、隔离执行、独立验收和防停滞保障：</p>
+<p>| 架构层级 | 核心组件 | 解决的根本问题 | 关键工程代价 |<br>
+| :</p>
+]]></content:encoded>
+      <enclosure url="https://cloud.bytelighting.cn/f/axGso/1_orchestrator-settings.png" type="image/png"/>
+    </item>
     <item>
       <title>从一次线上 504 聊聊高并发接口设计</title>
       <link>https://blog.bytelighting.cn/ByteLighting/architecture/system-design/pattern/fanout-oom-and-single-flight.html</link>
