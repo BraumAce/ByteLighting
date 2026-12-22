@@ -48343,6 +48343,10 @@ url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.12.md'
 ---
 # 2026.12 期
 
+## 12.21
+
+* [淘天 SRE Agent 实践：75% 的应用全托管，是怎么做到的？](https://mp.weixin.qq.com/s/Rs1BfSncxsSYhXgeaSvK7w)：SRE Agent 团队（大淘宝技术）——一次发布导致任务创建连续失败，从告警到回滚只用了 4 分多钟。SRE Agent 比对发布记录、失败请求和多实例日志定位根因，执行平台用 12 态状态机管控审批和分批回滚，最后由 Agent 核对业务指标，确认服务恢复。
+
 ## 12.18
 
 * [从辅助编码到 Agent 主导交付：“懂淘宝技术”的 AI 原生研发系统实战](https://mp.weixin.qq.com/s/Wr5QCVk4nkDFNTEvPUcBMg)：Meta技术团队（大淘宝技术）——复盘淘宝核心业务 AI 原生研发实践：以 TL 编排中枢和四阶段专职 Agent 矩阵重构端到端流程，AI 需求覆盖率从 27.91% 升至 62.86%，需求交付周期从 21.09 天压到 5.97 天（缩短 71.7%）。
