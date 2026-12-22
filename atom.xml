@@ -5,7 +5,7 @@
   <subtitle>ByteLighting - 个人技术博客</subtitle>
   <icon>https://blog.bytelighting.cn/ByteLighting/favicon.ico</icon>
   <logo>https://blog.bytelighting.cn/ByteLighting/logo.png</logo>
-  <updated>2026-12-22T16:02:41.579Z</updated>
+  <updated>2026-12-22T16:06:32.885Z</updated>
   <generator>@vuepress/plugin-feed</generator>
   <link rel="self" href="https://blog.bytelighting.cn/ByteLighting/atom.xml"/>
   <link rel="alternate" href="https://blog.bytelighting.cn/ByteLighting/"/>
@@ -234,11 +234,23 @@
     <title type="text">2026.12 期</title>
     <id>https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.12.html</id>
     <link href="https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.12.html"/>
-    <updated>2026-12-22T16:00:51.000Z</updated>
+    <updated>2026-12-22T16:04:11.000Z</updated>
     <summary type="html"><![CDATA[
 ]]></summary>
     <content type="html"><![CDATA[
 <!-- more -->
+<h2>12.22</h2>
+<ul>
+<li>
+<p><a href="https://mp.weixin.qq.com/s/X3ffworj072ps_7BRdKEwQ" target="_blank" rel="noopener noreferrer">微信团队的Harness实践：不改模型参数，准确率拉高20%～30%</a>：张宁（腾讯云开发者）——微信团队让 Agent 根据错例修改提示词、Skill 规则和工具代码，再用新样本做配对盲测，只合入胜出的版本。图像编辑质检实验中，最终合入的 10 次改动有 9 次涉及工具和证据校验代码。</p>
+</li>
+<li>
+<p><a href="https://mp.weixin.qq.com/s/rSJepGBkJR1Pj8udg6CydA" target="_blank" rel="noopener noreferrer">从 Prompt 到 Agent Runtime：WeClaw 从零开始做Agent</a>：sarlmolchen（腾讯技术工程）——以部署 DeepSeek 推理服务为例，WeClaw 从 Checkpoint 恢复任务后，先查询远端集群，确认实例已就绪就继续压测，避免因部署响应丢失而重复发布。</p>
+</li>
+<li>
+<p><a href="https://mp.weixin.qq.com/s/qahfqDC96lr-x8vJ5MG_Zg" target="_blank" rel="noopener noreferrer">淘宝闪购语义平台·语义模型实践：语义层的骨架及AI取数的基石</a>：王强（阿里技术）——淘宝闪购将订单、用户和商户建模为独立的业务主体，让 AI 区分下单城市、用户常驻城市和商户所在城市，再根据 YAML 中定义的指标口径和表关联规则规划查询。</p>
+</li>
+</ul>
 <h2>12.21</h2>
 <ul>
 <li><a href="https://mp.weixin.qq.com/s/Rs1BfSncxsSYhXgeaSvK7w" target="_blank" rel="noopener noreferrer">淘天 SRE Agent 实践：75% 的应用全托管，是怎么做到的？</a>：SRE Agent 团队（大淘宝技术）——一次发布导致任务创建连续失败，从告警到回滚只用了 4 分多钟。SRE Agent 比对发布记录、失败请求和多实例日志定位根因，执行平台用 12 态状态机管控审批和分批回滚，最后由 Agent 核对业务指标，确认服务恢复。</li>
