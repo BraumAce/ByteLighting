@@ -48343,6 +48343,14 @@ url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.12.md'
 ---
 # 2026.12 期
 
+## 12.23
+
+* [大模型误删代码库：7分钟零报错，一次无声失控的复盘](https://mp.weixin.qq.com/s/nuqNgdZVF0CwrDGJhBnxug)：杨玉玺（腾讯云开发者）——Codex 清理临时 worktree 时，旧版 Git for Windows 沿着目录联接（junction）误删了相邻 Java 仓库的源码。作者建议以只读方式挂载待评审的仓库，清理前检查链接指向，清理后核对仓库文件数。
+
+* [点击&相关性双提升！得物社区搜索端到端改写召回框架 SPEAR 入选 RecSys 2026 Main Track Oral](https://mp.weixin.qq.com/s/ygmc5CT7oqshpxTfxUnmMw)：乐天、语凡（得物技术）——SPEAR 用真实点击数据联合训练改写词选择和内容召回，再根据原查询的语义给热门泛词降权，避免把“361° 飞燃跑鞋”改写成“跑鞋”。线上 A/B 实验中，平均阅读量提升了 0.733%。
+
+* [AgentCore Memory 记忆隔离：Agent 长期记忆的数据边界与跨会话复用](https://mp.weixin.qq.com/s/4MTlI-seJboYe1ij7I2-AA)：蕴达（阿里云 AgentCore）——以销售报价为例，应用后端先按租户选择记忆空间，再按员工身份、来源 Agent 和项目标签限定检索范围，让销售人员换个会话或助手也能沿用此前的报价约定。
+
 ## 12.22
 
 * [微信团队的Harness实践：不改模型参数，准确率拉高20%～30%](https://mp.weixin.qq.com/s/X3ffworj072ps_7BRdKEwQ)：张宁（腾讯云开发者）——微信团队让 Agent 根据错例修改提示词、Skill 规则和工具代码，再用新样本做配对盲测，只合入胜出的版本。图像编辑质检实验中，最终合入的 10 次改动有 9 次涉及工具和证据校验代码。
