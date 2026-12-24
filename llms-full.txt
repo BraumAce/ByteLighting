@@ -48343,6 +48343,14 @@ url: 'https://blog.bytelighting.cn/ByteLighting/program/reading/2026/2026.12.md'
 ---
 # 2026.12 期
 
+## 12.24
+
+* [当程序员当上了三个Agent的项目经理：AI自动接力实践](https://mp.weixin.qq.com/s/3rq10SW31-ysOhfm7jvrEQ)：张颖（腾讯云开发者）——以 htalk 工单和 Spec 覆盖矩阵串联主开发 Agent、独立代码审查 Agent 与浏览器验证 Agent，用逐项验收证据推动修复与复验，人负责开工前的业务决策和交付前的真实联调验收。
+
+* [【InfoQ 专访】当 Agent 成为研发主体，淘宝如何重构企业级研发体系？](https://mp.weixin.qq.com/s/2NZnaPMlcLjaTvR4azPYlg)：大淘宝技术（InfoQ 专访）——对比淘宝三种 Agent 工程实践：研发侧按阶段分工、以结构化产物和质量门禁交接，SRE 侧用 All-in-One Agent 跨故障域查证并灰度处置，设计侧通过代码原生画板和按需组装的设计知识连接产研。
+
+* [从0到1手搓一个 Agent Harness](https://mp.weixin.qq.com/s/54tW3NQqVDbXWH-Xu6SxGg)：xiangxxia（腾讯技术工程）——参考 dsh 从一次 LLM HTTP 请求搭起 Agent Loop，逐步实现 JSONL 会话持久化、工具执行管线、上下文压缩、MCP 和 Subagent，并指出取消、恢复与压缩时必须维护 tool\_calls 和 tool 消息的配对关系。
+
 ## 12.23
 
 * [大模型误删代码库：7分钟零报错，一次无声失控的复盘](https://mp.weixin.qq.com/s/nuqNgdZVF0CwrDGJhBnxug)：杨玉玺（腾讯云开发者）——Codex 清理临时 worktree 时，旧版 Git for Windows 沿着目录联接（junction）误删了相邻 Java 仓库的源码。作者建议以只读方式挂载待评审的仓库，清理前检查链接指向，清理后核对仓库文件数。

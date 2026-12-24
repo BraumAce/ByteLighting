@@ -6,8 +6,8 @@
     <link>https://blog.bytelighting.cn/ByteLighting/</link>
     <description>ByteLighting - 个人技术博客</description>
     <language>zh-CN</language>
-    <pubDate>Wed, 23 Dec 2026 14:10:44 GMT</pubDate>
-    <lastBuildDate>Wed, 23 Dec 2026 14:10:44 GMT</lastBuildDate>
+    <pubDate>Thu, 24 Dec 2026 14:54:46 GMT</pubDate>
+    <lastBuildDate>Thu, 24 Dec 2026 14:54:46 GMT</lastBuildDate>
     <generator>@vuepress/plugin-feed</generator>
     <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
     <image>
@@ -20,8 +20,8 @@
     <category>文章</category>
     <category>杂项</category>
     <category>MCP</category>
-    <category>RAG</category>
     <category>架构设计</category>
+    <category>RAG</category>
     <category>Agentic</category>
     <category>Skills</category>
     <category>AI</category>
@@ -236,17 +236,29 @@
       <source url="https://blog.bytelighting.cn/ByteLighting/rss.xml">2026.12 期</source>
       <description>2026.12 期
 
-12.23
+12.24
 
 
-大模型误删代码库：7分钟零报错，一次无声失控的复盘：杨玉玺（腾讯云开发者）——Codex 清理临时 worktree 时，旧版 Git for Windows 沿着目录联接（junction）误删了相邻 Java 仓库的源码。作者建议以只读方式挂载待评审的仓库，清理前检查链接指向，清理后核对仓库文件数。
+当程序员当上了三个Agent的项目经理：AI自动接力实践：张颖（腾讯云开发者）——以 htalk 工单和 Spec 覆盖矩阵串联主开发 Agent、独立代码审查 Agent 与浏览器验证 Agent，用逐项验收证据推动修复与复验，人负责开工前的业务决策和交付前的真实联调验收。
 
 
-点击&amp;...</description>
+【InfoQ 专访】当 Agent...</description>
       <category>文章</category>
       <pubDate>Tue, 01 Dec 2026 14:41:31 GMT</pubDate>
       <content:encoded><![CDATA[
 <!-- more -->
+<h2>12.24</h2>
+<ul>
+<li>
+<p><a href="https://mp.weixin.qq.com/s/3rq10SW31-ysOhfm7jvrEQ" target="_blank" rel="noopener noreferrer">当程序员当上了三个Agent的项目经理：AI自动接力实践</a>：张颖（腾讯云开发者）——以 htalk 工单和 Spec 覆盖矩阵串联主开发 Agent、独立代码审查 Agent 与浏览器验证 Agent，用逐项验收证据推动修复与复验，人负责开工前的业务决策和交付前的真实联调验收。</p>
+</li>
+<li>
+<p><a href="https://mp.weixin.qq.com/s/2NZnaPMlcLjaTvR4azPYlg" target="_blank" rel="noopener noreferrer">【InfoQ 专访】当 Agent 成为研发主体，淘宝如何重构企业级研发体系？</a>：大淘宝技术（InfoQ 专访）——对比淘宝三种 Agent 工程实践：研发侧按阶段分工、以结构化产物和质量门禁交接，SRE 侧用 All-in-One Agent 跨故障域查证并灰度处置，设计侧通过代码原生画板和按需组装的设计知识连接产研。</p>
+</li>
+<li>
+<p><a href="https://mp.weixin.qq.com/s/54tW3NQqVDbXWH-Xu6SxGg" target="_blank" rel="noopener noreferrer">从0到1手搓一个 Agent Harness</a>：xiangxxia（腾讯技术工程）——参考 dsh 从一次 LLM HTTP 请求搭起 Agent Loop，逐步实现 JSONL 会话持久化、工具执行管线、上下文压缩、MCP 和 Subagent，并指出取消、恢复与压缩时必须维护 tool_calls 和 tool 消息的配对关系。</p>
+</li>
+</ul>
 <h2>12.23</h2>
 <ul>
 <li>
@@ -1809,52 +1821,6 @@ Agent 评测具体怎么做？学习淘宝、货拉拉和阿里云的实践（�
 ]]></content:encoded>
     </item>
     <item>
-      <title>知识库分层编排：从 RAG 到 Agent-native Knowledge Context Layer</title>
-      <link>https://blog.bytelighting.cn/ByteLighting/ai/agentic/rag/knowledge-base-layered-orchestration.html</link>
-      <guid>https://blog.bytelighting.cn/ByteLighting/ai/agentic/rag/knowledge-base-layered-orchestration.html</guid>
-      <source url="https://blog.bytelighting.cn/ByteLighting/rss.xml">知识库分层编排：从 RAG 到 Agent-native Knowledge Context Layer</source>
-      <description>知识库分层编排：从 RAG 到 Agent-native Knowledge Context Layer
-
-
-原文作者：板牙 | 来源：阿里云开发者社区
-
-RAG 的三个结构性缺陷
-做 AI Agent 落地的同学，大概率都经历过这个心路历程：一开始觉得 RAG 就是万能药——文档切 chunk、做 embedding、向量检索 Top-K、喂给 LL...</description>
-      <category>RAG</category>
-      <pubDate>Fri, 26 Jun 2026 14:22:33 GMT</pubDate>
-      <content:encoded><![CDATA[
-<!-- more -->
-<blockquote>
-<p>原文作者：板牙 | 来源：<a href="https://mp.weixin.qq.com/s/_IlrlfGpPa42VhTaKNAj6A" target="_blank" rel="noopener noreferrer">阿里云开发者社区</a></p>
-</blockquote>
-<h2>RAG 的三个结构性缺陷</h2>
-<p>做 AI Agent 落地的同学，大概率都经历过这个心路历程：一开始觉得 RAG 就是万能药——文档切 chunk、做 embedding、向量检索 Top-K、喂给 LLM 生成答案，搞定。</p>
-<p>但工程知识库做到深处，你会发现 RAG 有三个结构性缺陷，是任何 prompt 技巧都救不回来的：</p>
-<h3>缺陷一：每次从零推导</h3>
-<p>正如 Karpathy 在 LLM Wiki 设计文档中一针见血指出的——&quot;the LLM is rediscovering knowledge from scratch on every question. There's no accumulation.&quot; 问一个需要综合 5 篇文档的问题，LLM 每次都得重新找到并拼接那 5 个片段，没有任何中间成果被保留。这就像每次做菜都从买菜开始，永远没有&quot;备菜&quot;这个环节。</p>
-<h3>缺陷二：无法连点成线</h3>
-<p>Microsoft GraphRAG 的研究明确指出了 baseline RAG 的两个失败模式：当答案需要通过共享属性连接分散信息时，平坦的向量检索无能为力；当需要对大规模语料做全局性的语义理解时，RAG 同样力不从心。</p>
-<h3>缺陷三：粒度混乱</h3>
-<p>一个 chunk 可能是&quot;系统设计原则&quot;，也可能是&quot;某个函数的第 42-143 行实现&quot;。向量空间不区分抽象层次——&quot;设计原则&quot;和&quot;代码实现&quot;在语义上可能很近，但它们服务于完全不同的认知需求。</p>
-<blockquote>
-<p>&quot;用向量检索做知识库，就像用搜索引擎替代知识体系——你能找到所有碎片，但拼不出全貌。&quot;</p>
-</blockquote>
-<h2>四大知识库范式演进</h2>
-<h3>范式一：Naive RAG — 平铺向量检索</h3>
-<p>文档 → chunk → embedding → 向量数据库 → 相似度检索。最基础也最广泛使用的模式，但默认配置下无积累、无关联、无层次、无角色区分。</p>
-<h3>范式二：LLM Wiki — 持续编译的知识工件</h3>
-<p>Andrej Karpathy 提出的模式，核心洞察：wiki 是一个持续积累的工件（persistent, compounding artifact）。LLM 不只是检索者，更是知识的维护者。三层架构：Raw Sources（人类策展）→ Wiki（LLM 完全拥有）→ Schema（人类 + LLM 共同演进）。</p>
-<h3>范式三：Graphify — 代码即图谱</h3>
-<p>把代码库、文档、配置文件等异构资源统一映射为一张可查询的知识图谱。双管道提取：AST 管道（离线，tree-sitter 解析）+ 语义管道（LLM 语义提取）。</p>
-<h3>范式四：GraphRAG — 图谱增强的检索</h3>
-<p>Microsoft GraphRAG 是对 Naive RAG 的结构化升级：先构建知识图谱 → Leiden 算法社区聚类 → 分层社区摘要 → 查询时结合图结构和摘要回答。</p>
-<h2>金字塔知识库（Pyramid KB）</h2>
-<h3>五层分层设计</h3>
-<p>| 层 | 职责 | 稳定性 | 类比 |<br>
-|</p>
-]]></content:encoded>
-    </item>
-    <item>
       <title>设计模式已死？—— AI 时代设计模式的永恒价值</title>
       <link>https://blog.bytelighting.cn/ByteLighting/architecture/system-design/pattern/design-patterns-ai-era.html</link>
       <guid>https://blog.bytelighting.cn/ByteLighting/architecture/system-design/pattern/design-patterns-ai-era.html</guid>
@@ -1905,6 +1871,52 @@ RAG 的三个结构性缺陷
 <li><strong>底层抽象是不变的</strong> — 不管编程范式如何变化，某些组织方式会不可避免地再次出现，治愈 AI FOMO 焦虑</li>
 <li><strong>经典始终是经典</strong> — 软件工程的底层规律不会因为 AI 的到来而改变，变的是表达形式</li>
 </ol>
+]]></content:encoded>
+    </item>
+    <item>
+      <title>知识库分层编排：从 RAG 到 Agent-native Knowledge Context Layer</title>
+      <link>https://blog.bytelighting.cn/ByteLighting/ai/agentic/rag/knowledge-base-layered-orchestration.html</link>
+      <guid>https://blog.bytelighting.cn/ByteLighting/ai/agentic/rag/knowledge-base-layered-orchestration.html</guid>
+      <source url="https://blog.bytelighting.cn/ByteLighting/rss.xml">知识库分层编排：从 RAG 到 Agent-native Knowledge Context Layer</source>
+      <description>知识库分层编排：从 RAG 到 Agent-native Knowledge Context Layer
+
+
+原文作者：板牙 | 来源：阿里云开发者社区
+
+RAG 的三个结构性缺陷
+做 AI Agent 落地的同学，大概率都经历过这个心路历程：一开始觉得 RAG 就是万能药——文档切 chunk、做 embedding、向量检索 Top-K、喂给 LL...</description>
+      <category>RAG</category>
+      <pubDate>Fri, 26 Jun 2026 14:22:33 GMT</pubDate>
+      <content:encoded><![CDATA[
+<!-- more -->
+<blockquote>
+<p>原文作者：板牙 | 来源：<a href="https://mp.weixin.qq.com/s/_IlrlfGpPa42VhTaKNAj6A" target="_blank" rel="noopener noreferrer">阿里云开发者社区</a></p>
+</blockquote>
+<h2>RAG 的三个结构性缺陷</h2>
+<p>做 AI Agent 落地的同学，大概率都经历过这个心路历程：一开始觉得 RAG 就是万能药——文档切 chunk、做 embedding、向量检索 Top-K、喂给 LLM 生成答案，搞定。</p>
+<p>但工程知识库做到深处，你会发现 RAG 有三个结构性缺陷，是任何 prompt 技巧都救不回来的：</p>
+<h3>缺陷一：每次从零推导</h3>
+<p>正如 Karpathy 在 LLM Wiki 设计文档中一针见血指出的——&quot;the LLM is rediscovering knowledge from scratch on every question. There's no accumulation.&quot; 问一个需要综合 5 篇文档的问题，LLM 每次都得重新找到并拼接那 5 个片段，没有任何中间成果被保留。这就像每次做菜都从买菜开始，永远没有&quot;备菜&quot;这个环节。</p>
+<h3>缺陷二：无法连点成线</h3>
+<p>Microsoft GraphRAG 的研究明确指出了 baseline RAG 的两个失败模式：当答案需要通过共享属性连接分散信息时，平坦的向量检索无能为力；当需要对大规模语料做全局性的语义理解时，RAG 同样力不从心。</p>
+<h3>缺陷三：粒度混乱</h3>
+<p>一个 chunk 可能是&quot;系统设计原则&quot;，也可能是&quot;某个函数的第 42-143 行实现&quot;。向量空间不区分抽象层次——&quot;设计原则&quot;和&quot;代码实现&quot;在语义上可能很近，但它们服务于完全不同的认知需求。</p>
+<blockquote>
+<p>&quot;用向量检索做知识库，就像用搜索引擎替代知识体系——你能找到所有碎片，但拼不出全貌。&quot;</p>
+</blockquote>
+<h2>四大知识库范式演进</h2>
+<h3>范式一：Naive RAG — 平铺向量检索</h3>
+<p>文档 → chunk → embedding → 向量数据库 → 相似度检索。最基础也最广泛使用的模式，但默认配置下无积累、无关联、无层次、无角色区分。</p>
+<h3>范式二：LLM Wiki — 持续编译的知识工件</h3>
+<p>Andrej Karpathy 提出的模式，核心洞察：wiki 是一个持续积累的工件（persistent, compounding artifact）。LLM 不只是检索者，更是知识的维护者。三层架构：Raw Sources（人类策展）→ Wiki（LLM 完全拥有）→ Schema（人类 + LLM 共同演进）。</p>
+<h3>范式三：Graphify — 代码即图谱</h3>
+<p>把代码库、文档、配置文件等异构资源统一映射为一张可查询的知识图谱。双管道提取：AST 管道（离线，tree-sitter 解析）+ 语义管道（LLM 语义提取）。</p>
+<h3>范式四：GraphRAG — 图谱增强的检索</h3>
+<p>Microsoft GraphRAG 是对 Naive RAG 的结构化升级：先构建知识图谱 → Leiden 算法社区聚类 → 分层社区摘要 → 查询时结合图结构和摘要回答。</p>
+<h2>金字塔知识库（Pyramid KB）</h2>
+<h3>五层分层设计</h3>
+<p>| 层 | 职责 | 稳定性 | 类比 |<br>
+|</p>
 ]]></content:encoded>
     </item>
     <item>
@@ -2639,20 +2651,6 @@ Claude Agent S...</description>
 ]]></content:encoded>
     </item>
     <item>
-      <title>AI</title>
-      <link>https://blog.bytelighting.cn/ByteLighting/ai/</link>
-      <guid>https://blog.bytelighting.cn/ByteLighting/ai/</guid>
-      <source url="https://blog.bytelighting.cn/ByteLighting/rss.xml">AI</source>
-      <description>聚焦大模型技术栈与 AI 应用工程实践，记录从提示词设计、RAG 系统构建到 Agent 落地的全链路知识。既有对 LLM 原理的理解，也有实际开发中踩坑与总结。 知识体系 — 大模型 API 调用、Prompt 工程、RAG 检索增强、Agent 系统开发框架（LangChain / LlamaIndex 等）</description>
-      <pubDate>Sun, 12 Apr 2026 09:52:25 GMT</pubDate>
-      <content:encoded><![CDATA[<p>聚焦大模型技术栈与 AI 应用工程实践，记录从提示词设计、RAG 系统构建到 Agent 落地的全链路知识。既有对 LLM 原理的理解，也有实际开发中踩坑与总结。</p>
-<h2>知识体系</h2>
-<ul>
-<li><a href="/ByteLighting/ai/llm/" target="_blank"><strong>大模型应用</strong></a> — 大模型 API 调用、Prompt 工程、RAG 检索增强、Agent 系统开发框架（LangChain / LlamaIndex 等）</li>
-</ul>
-]]></content:encoded>
-    </item>
-    <item>
       <title>架构设计</title>
       <link>https://blog.bytelighting.cn/ByteLighting/architecture/</link>
       <guid>https://blog.bytelighting.cn/ByteLighting/architecture/</guid>
@@ -2664,6 +2662,20 @@ Claude Agent S...</description>
 <ul>
 <li><a href="/ByteLighting/architecture/ruankao/" target="_blank"><strong>软考架构师</strong></a> — 系统架构设计师备考：软件工程、系统分析与设计、系统架构设计</li>
 <li><a href="/ByteLighting/architecture/system-design/" target="_blank"><strong>系统设计</strong></a> — 评论系统、SOFA 架构模式、软件架构风格等案例与模式</li>
+</ul>
+]]></content:encoded>
+    </item>
+    <item>
+      <title>AI</title>
+      <link>https://blog.bytelighting.cn/ByteLighting/ai/</link>
+      <guid>https://blog.bytelighting.cn/ByteLighting/ai/</guid>
+      <source url="https://blog.bytelighting.cn/ByteLighting/rss.xml">AI</source>
+      <description>聚焦大模型技术栈与 AI 应用工程实践，记录从提示词设计、RAG 系统构建到 Agent 落地的全链路知识。既有对 LLM 原理的理解，也有实际开发中踩坑与总结。 知识体系 — 大模型 API 调用、Prompt 工程、RAG 检索增强、Agent 系统开发框架（LangChain / LlamaIndex 等）</description>
+      <pubDate>Sun, 12 Apr 2026 09:52:25 GMT</pubDate>
+      <content:encoded><![CDATA[<p>聚焦大模型技术栈与 AI 应用工程实践，记录从提示词设计、RAG 系统构建到 Agent 落地的全链路知识。既有对 LLM 原理的理解，也有实际开发中踩坑与总结。</p>
+<h2>知识体系</h2>
+<ul>
+<li><a href="/ByteLighting/ai/llm/" target="_blank"><strong>大模型应用</strong></a> — 大模型 API 调用、Prompt 工程、RAG 检索增强、Agent 系统开发框架（LangChain / LlamaIndex 等）</li>
 </ul>
 ]]></content:encoded>
     </item>
@@ -2702,21 +2714,6 @@ Claude Agent S...</description>
 ]]></content:encoded>
     </item>
     <item>
-      <title>计算机</title>
-      <link>https://blog.bytelighting.cn/ByteLighting/computer/technology/</link>
-      <guid>https://blog.bytelighting.cn/ByteLighting/computer/technology/</guid>
-      <source url="https://blog.bytelighting.cn/ByteLighting/rss.xml">计算机</source>
-      <description>计算机基础知识体系，涵盖操作系统原理与大数据技术栈。打牢底层认知，有助于理解上层系统的设计动机，是进阶工程师的必备功底。 知识体系 — 进程与线程、内存管理、I/O 模型、Linux 常用命令 — Hadoop、Spark、Flink 等大数据处理框架原理与使用</description>
-      <pubDate>Sun, 12 Apr 2026 09:52:25 GMT</pubDate>
-      <content:encoded><![CDATA[<p>计算机基础知识体系，涵盖操作系统原理与大数据技术栈。打牢底层认知，有助于理解上层系统的设计动机，是进阶工程师的必备功底。</p>
-<h2>知识体系</h2>
-<ul>
-<li><a href="/ByteLighting/computer/technology/operating-system/" target="_blank"><strong>操作系统</strong></a> — 进程与线程、内存管理、I/O 模型、Linux 常用命令</li>
-<li><a href="/ByteLighting/computer/technology/big-data/" target="_blank"><strong>大数据</strong></a> — Hadoop、Spark、Flink 等大数据处理框架原理与使用</li>
-</ul>
-]]></content:encoded>
-    </item>
-    <item>
       <title>后端</title>
       <link>https://blog.bytelighting.cn/ByteLighting/computer/backend/</link>
       <guid>https://blog.bytelighting.cn/ByteLighting/computer/backend/</guid>
@@ -2730,6 +2727,21 @@ Claude Agent S...</description>
 <li><a href="/ByteLighting/computer/backend/database/" target="_blank"><strong>数据库</strong></a> — MySQL 原理与调优、Redis 缓存、分布式事务</li>
 <li><a href="/ByteLighting/computer/backend/framework/" target="_blank"><strong>框架</strong></a> — Spring 全家桶、MyBatis、消息队列与中间件</li>
 <li><a href="/ByteLighting/computer/backend/project/" target="_blank"><strong>项目实战</strong></a> — 完整项目经验与架构复盘</li>
+</ul>
+]]></content:encoded>
+    </item>
+    <item>
+      <title>计算机</title>
+      <link>https://blog.bytelighting.cn/ByteLighting/computer/technology/</link>
+      <guid>https://blog.bytelighting.cn/ByteLighting/computer/technology/</guid>
+      <source url="https://blog.bytelighting.cn/ByteLighting/rss.xml">计算机</source>
+      <description>计算机基础知识体系，涵盖操作系统原理与大数据技术栈。打牢底层认知，有助于理解上层系统的设计动机，是进阶工程师的必备功底。 知识体系 — 进程与线程、内存管理、I/O 模型、Linux 常用命令 — Hadoop、Spark、Flink 等大数据处理框架原理与使用</description>
+      <pubDate>Sun, 12 Apr 2026 09:52:25 GMT</pubDate>
+      <content:encoded><![CDATA[<p>计算机基础知识体系，涵盖操作系统原理与大数据技术栈。打牢底层认知，有助于理解上层系统的设计动机，是进阶工程师的必备功底。</p>
+<h2>知识体系</h2>
+<ul>
+<li><a href="/ByteLighting/computer/technology/operating-system/" target="_blank"><strong>操作系统</strong></a> — 进程与线程、内存管理、I/O 模型、Linux 常用命令</li>
+<li><a href="/ByteLighting/computer/technology/big-data/" target="_blank"><strong>大数据</strong></a> — Hadoop、Spark、Flink 等大数据处理框架原理与使用</li>
 </ul>
 ]]></content:encoded>
     </item>
